@@ -10,6 +10,16 @@ const WS_CHAPTERS = [
   { id: 'geometri',       name: 'Geometri' },
 ];
 
+/*
+ * Topics som är dolda tills en print-specifik generator är klar.
+ * Anledning:
+ *   koord   – saknar lv-array, kraschar
+ *   jamfora – 2,7 KB SVG, för stor för kolumnlayout
+ *   blandat – 5 KB med 5 SVG:er
+ *   procent – 9 KB 100-rutors-SVG
+ */
+const WS_HIDDEN_TOPICS = new Set(['koord', 'jamfora', 'blandat', 'procent']);
+
 /* ── State: arbetsblad ── */
 let wsChapterId   = 'taluppfattning';
 let wsTopicId     = 'uppst-add';
@@ -65,6 +75,7 @@ function buildSidebar() {
     list.dataset.chId = ch.id;
 
     for (const T of chData.topics) {
+      if (WS_HIDDEN_TOPICS.has(T.id)) continue;
       const btn = document.createElement('button');
       const isActive = ch.id === wsChapterId && T.id === wsTopicId;
       btn.className = 'topic-btn' + (isActive ? ' active' : '');
@@ -204,16 +215,26 @@ function generate() {
 
 /* ── Adapter: engine-uppgift → utskriftsformat ── */
 function taskToWorksheetItem(task, num) {
-  const printQ = (task.q || '')
+  let printQ = (task.q || '')
+    /* cells-typ: byt ut inmatningsfält mot tomma celler */
     .replace(
       /<td[^>]*>\s*<input class="cell-ans"[^>]*>\s*<\/td>/g,
       '<td style="padding:2px 8px;border:1px solid #ccc;font-size:16px;min-width:28px">&nbsp;</td>'
-    );
+    )
+    /* ta bort ev. vanliga input-fält (ans-typ) – ersätts av svarsblanketten nedan */
+    .replace(/<input(?!.*class="cell-ans")[^>]*>/g, '');
+
+  /* Lägg till svarsblankett för allt utom kolumntabeller */
+  if (task.type !== 'cells') {
+    printQ += '<div class="ws-ans-blank"></div>';
+  }
+
   const answer = task.show != null
     ? String(task.show).replace(/<[^>]+>/g, '')
     : typeof task.ans === 'number'
       ? String(task.ans).replace('.', ',')
       : Array.isArray(task.ans) ? String(task.ans[0]) : String(task.ans ?? '');
+
   return { num, html: printQ, answer };
 }
 

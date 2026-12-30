@@ -632,6 +632,44 @@ select:focus { outline: none; border-color: var(--c); }
   margin: 2mm 0 !important;
 }
 
+/* ── Svarsblankett ── */
+.ws-ans-blank {
+  margin-top: 4mm;
+  border-bottom: 1px solid #aaa;
+  min-height: 7mm;
+}
+
+/* ── Visuellt stöd (vis-divs med SVG) ── */
+.ws-task .vis {
+  margin: 3mm 0 2mm;
+  display: block;
+}
+
+.ws-task .vis svg,
+.ws-task .vis img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* SVG-klasser från engine (stroke/fill för geometri- och algebra-SVG:er) */
+.st  { fill: none; stroke: #2e2a26; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sth { fill: none; stroke: #2e2a26; stroke-width: 3; stroke-linecap: round; }
+.gl  { fill: none; stroke: #ccc; stroke-width: 1; }
+.ax  { fill: none; stroke: #2e2a26; stroke-width: 1.5; }
+.pl  { fill: #45765c; }
+.dn  { fill: none; stroke: #2e2a26; stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+/* Fraktionscirklar (.fc) och staplar */
+.fc  { display: block; overflow: visible; }
+
+/* Matematiknotation i uppgiftstext */
+.ws-task .m    { font-family: var(--math); }
+.ws-task .frac { display: inline-flex; flex-direction: column; align-items: center;
+                 vertical-align: middle; line-height: 1.1; margin: 0 0.1em; }
+.ws-task .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 0.1em; }
+.ws-task .frac > span:last-child  { padding: 0 0.1em; }
+
 /* ── Omslag ── */
 .ws-cover {
   display: flex;
