@@ -1,0 +1,2872 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matematikutforskaren - Arbetsblad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        soft: {
+                            bg: '#f4f3ef',
+                            surface: '#ffffff',
+                            text: '#4a4b50',
+                            muted: '#8c8d92',
+                            border: '#d6d4d0',
+                            green: '#4f7c75',
+                            greenLight: '#8bb39c',
+                            blue: '#5b80a5',
+                            yellow: '#dec894',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Crimson+Pro:wght@700;900&display=swap');
+        
+        html, body { margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden; }
+        html { overflow-x: hidden; }
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        svg { max-width: 100%; height: auto; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body {
+                background: white !important;
+                display: block !important;
+                overflow: visible !important;
+            }
+            .print-container { 
+                padding: 0 !important; 
+                margin: 0 !important; 
+                width: 100% !important; 
+                background: white !important;
+                display: block !important;
+                overflow: visible !important;
+            }
+            #preview-container {
+                display: block !important;
+                transform: none !important;
+                margin: 0 !important;
+            }
+            .a4-page {
+                box-shadow: none !important;
+                border: none !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                margin: 0 auto !important;
+                padding: 20mm !important;
+                page-break-after: always;
+            }
+            body.printing-booklet .draft-page {
+                display: none !important;
+            }
+        }
+
+        .a4-page {
+            width: 210mm;
+            height: 297mm;
+            background: white;
+            padding: 20mm;
+            box-sizing: border-box;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid #eee;
+            position: relative;
+            flex-shrink: 0;
+            margin-bottom: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .math-grid {
+            display: inline-grid;
+            grid-template-columns: repeat(5, 1.3rem);
+            text-align: right;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.3rem;
+            line-height: 2rem;
+            border-bottom: 1.5px solid #000;
+        }
+
+        .coordinate-grid-bg {
+            background-image: radial-gradient(#ccc 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d6d4d0; border-radius: 10px; }
+
+        #content-area {
+            flex: 1;
+            min-height: 0;
+        }
+
+        #content-area > * {
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* Sidebar navigation buttons – compact */
+        .area-btn {
+            min-height: 48px;
+            gap: 0.5rem !important;
+            padding: 8px 12px !important;
+            font-size: 0.88rem !important;
+        }
+
+        /* Booklet control center buttons */
+        .booklet-btn-print {
+            width: 100%; background: #5b80a5; color: white; border: none;
+            border-radius: 0.75rem; font-weight: 700; font-size: 0.85rem;
+            padding: 10px 0; cursor: pointer; transition: filter 0.15s;
+        }
+        .booklet-btn-print:hover { filter: brightness(1.1); }
+        .booklet-btn-clear {
+            width: 100%; background: #f3f4f6; color: #6b7280; border: none;
+            border-radius: 0.75rem; font-weight: 500; font-size: 0.8rem;
+            padding: 7px 0; cursor: pointer; transition: background 0.15s;
+        }
+        .booklet-btn-clear:hover { background: #e5e7eb; }
+        /* ── GLOBAL COMPACT LAYOUT ── */
+        .area-btn {
+            min-height: 50px !important;
+            gap: 0.5rem !important;
+            padding: 10px 16px !important;
+            font-size: 0.95rem !important;
+            font-weight: 600 !important;
+        }
+
+        /* Force all inputs, selects & their labels inside settings to be compact */
+        #area-settings select,
+        #area-settings input[type="number"],
+        #area-settings input[type="text"],
+        #area-settings input[type="range"] {
+            height: 38px !important;
+            font-size: 0.85rem !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            padding-left: 0.75rem !important;
+            line-height: 38px !important;
+            box-sizing: border-box !important;
+        }
+        #area-settings label {
+            font-size: 0.85rem !important;
+            font-weight: 700 !important;
+            color: #4a4b50 !important;
+            margin-bottom: 4px !important;
+            display: block;
+        }
+        /* Tighten all vertical spacing inside settings */
+        #area-settings > div {
+            margin-bottom: 10px !important;
+        }
+        #area-settings .space-y-2 > div,
+        #area-settings .space-y-3 > div,
+        #area-settings .space-y-4 > div,
+        #area-settings .space-y-6 > div {
+            margin-top: 6px !important;
+            margin-bottom: 6px !important;
+        }
+        /* Compact checkbox rows */
+        #area-settings .flex.items-center.gap-3.p-3 {
+            padding: 6px 10px !important;
+            gap: 8px !important;
+        }
+        #area-settings .flex.items-center.gap-3.p-3 label {
+            font-size: 0.85rem !important;
+            margin-bottom: 0 !important;
+        }
+        .facit-page { display: none !important; }
+        @media print {
+            .facit-page.facit-active {
+                display: block !important;
+                page-break-before: always;
+                break-before: page;
+                background: white !important;
+            }
+            .facit-page.facit-active .a4-page {
+                overflow: visible !important;
+                display: flex !important;
+                flex-direction: column;
+            }
+            .facit-page.facit-active .a4-page:last-child {
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="bg-soft-bg text-soft-text flex h-screen w-full overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="flex-shrink-0 bg-white border-r border-soft-border flex flex-col no-print h-full shadow-sm z-10" style="width:280px;">
+        <div class="p-4 border-b border-soft-border bg-soft-green text-white flex items-center gap-3">
+            <div class="flex-shrink-0" style="width:40px;height:40px;">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <path d="M50 5 L85 40 L15 40 Z" fill="none" stroke="white" stroke-width="8" stroke-linejoin="round" />
+                    <circle cx="28" cy="72" r="20" fill="none" stroke="white" stroke-width="8" />
+                    <rect x="55" y="52" width="38" height="38" fill="none" stroke="white" stroke-width="8" />
+                </svg>
+            </div>
+            <div class="flex flex-col">
+                <span class="font-black text-[18px] leading-[0.85] tracking-wide uppercase">MATEMATIK</span>
+                <span class="font-normal text-[13px] leading-tight tracking-wide lowercase opacity-90">utforskaren</span>
+                <div class="h-[2px] w-full bg-white/30 mt-2"></div>
+                <span class="text-[11px] uppercase tracking-[0.5em] font-bold mt-1 text-center">Arbetsblad</span>
+            </div>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto p-2 space-y-0.5">
+            <h3 class="text-[10px] font-bold text-soft-muted uppercase px-3 py-2 tracking-widest">Välj område</h3>
+            <button onclick="setArea('räkning')" id="btn-räkning" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
+                Uppställning
+            </button>
+            <button onclick="setArea('decimaltal')" id="btn-decimaltal" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
+                Decimaltal
+            </button>
+            <button onclick="setArea('klockan')" id="btn-klockan" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
+                Klockan
+            </button>
+            <button onclick="setArea('bråk')" id="btn-bråk" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
+                Bråk & Procent
+            </button>
+            <button onclick="setArea('tallinjer')" id="btn-tallinjer" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
+                Tallinjer
+            </button>
+            <button onclick="setArea('volym')" id="btn-volym" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
+                Volym
+            </button>
+            <button onclick="setArea('skala')" id="btn-skala" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
+                Skala & Längd
+            </button>
+            <button onclick="setArea('geometri_objekt')" id="btn-geometri_objekt" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
+                Geometri
+            </button>
+            <button onclick="setArea('koordinater')" id="btn-koordinater" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
+                Koordinatsystem
+            </button>
+        </div>
+
+        <!-- HÄFTE-INSTÄLLNINGAR: FÖRSÄTTSBLAD -->
+        <div class="border-t border-soft-border p-4">
+            <h3 class="text-[10px] font-bold text-soft-muted uppercase tracking-widest mb-3">📋 Häfte-inställningar</h3>
+            <p class="text-[10px] font-bold text-soft-muted uppercase tracking-widest mb-2" style="letter-spacing:0.08em;">Försättsblad</p>
+            <div class="flex items-center gap-2 mb-2">
+                <!-- Toggle switch -->
+                <button id="cover-toggle-btn" role="switch" aria-checked="false"
+                    onclick="toggleCoverPage()"
+                    style="position:relative;width:40px;height:22px;border-radius:11px;border:none;cursor:pointer;background:#d1d5db;transition:background 0.2s;flex-shrink:0;padding:0;"
+                    title="Aktivera försättsblad">
+                    <span id="cover-toggle-knob" style="position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:white;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.25);"></span>
+                </button>
+                <label for="cover-toggle-btn" style="font-size:0.82rem;font-weight:600;color:#4a4b50;cursor:pointer;user-select:none;">Aktivera försättsblad</label>
+            </div>
+            <div id="cover-title-row" style="display:none;">
+                <input type="text" id="cover-title-input" placeholder="Ange titel för häftet…"
+                    oninput="coverPageTitle = this.value; renderPreview(); applyZoom();"
+                    class="w-full px-3 bg-soft-bg border border-soft-border rounded-xl"
+                    style="height:36px;font-size:0.82rem;box-sizing:border-box;" />
+            </div>
+        </div>
+
+        <!-- BOOKLET SECTION -->
+        <div class="border-t border-soft-border p-4 overflow-y-auto" style="max-height:200px;">
+            <h3 class="text-[10px] font-bold text-soft-muted uppercase tracking-widest mb-3">📚 Häfte</h3>
+            <div id="booklet-list">
+                <p class="text-[11px] text-soft-muted italic px-1">Inga sidor tillagda ännu.</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- SETTINGS -->
+    <main class="flex-shrink-0 bg-white border-r border-soft-border p-3 no-print overflow-y-auto h-full flex flex-col shadow-sm text-sm" style="width:320px;">
+        <h2 class="font-bold text-base mb-3 flex items-center gap-2">
+            <span class="text-soft-green">⚙️</span> <span id="settings-title">Inställningar</span>
+        </h2>
+        <div class="flex-1 space-y-3" id="area-settings"></div>
+        <div class="pt-3 border-t border-soft-border space-y-2">
+            <div class="flex items-center gap-3 p-3 bg-soft-bg rounded-xl">
+                <input type="checkbox" id="facit-single" style="width:24px;height:24px;cursor:pointer;" />
+                <label for="facit-single" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Bifoga facit</label>
+            </div>
+            <button onclick="addToBooklet()" class="w-full bg-soft-green text-white rounded-2xl font-bold shadow-xl hover:brightness-110 active:scale-[0.98] transition tracking-wide" style="height:48px;font-size:0.85rem;letter-spacing:0.05em;">
+                📚 Lägg till i häfte
+            </button>
+            <button onclick="generateWorksheet()" class="w-full bg-soft-bg text-soft-text rounded-2xl font-bold shadow hover:brightness-95 active:scale-[0.98] transition tracking-wide border border-soft-border" style="height:48px;font-size:0.85rem;">
+                🔄 Slumpa nya uppgifter
+            </button>
+            <button onclick="window.print()" class="w-full border-2 border-soft-border text-soft-muted rounded-2xl font-bold hover:bg-soft-bg transition tracking-wide" style="height:48px;font-size:0.85rem;">
+                🖨️ Skriv ut / PDF
+            </button>
+        </div>
+    </main>
+
+    <!-- PREVIEW -->
+    <section class="flex-1 p-6 flex flex-col items-center bg-[#e0e0db] print-container relative" style="overflow:auto;min-width:0;padding:24px;padding-right:260px;">
+        <div id="preview-container" class="flex flex-col items-center w-full" style="transform-origin: top center;">
+            <!-- Populated dynamically by renderPreview() -->
+        </div>
+    </section>
+
+    <!-- ZOOM CONTROLS -->
+    <div class="no-print" style="position:fixed;bottom:24px;right:calc(24px + 200px + 20px);z-index:60;display:flex;align-items:center;gap:8px;background:white;border-radius:2rem;box-shadow:0 4px 20px rgba(0,0,0,0.15);border:1px solid #d6d4d0;padding:8px 16px;">
+        <button onclick="adjustZoom(-0.1)" title="Zooma ut (Ctrl+Scroll)" style="width:36px;height:36px;border:none;background:#f4f3ef;border-radius:50%;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;transition:background 0.15s;" onmouseover="this.style.background='#e0e0db'" onmouseout="this.style.background='#f4f3ef'">−</button>
+        <button onclick="resetZoom()" title="Återställ zoom" style="min-width:60px;height:36px;border:none;background:#f4f3ef;border-radius:1rem;font-size:0.75rem;font-weight:700;cursor:pointer;color:#8c8d92;text-transform:uppercase;letter-spacing:0.05em;transition:background 0.15s;" onmouseover="this.style.background='#e0e0db'" onmouseout="this.style.background='#f4f3ef'" id="zoom-label">100%</button>
+        <button onclick="adjustZoom(0.1)" title="Zooma in (Ctrl+Scroll)" style="width:36px;height:36px;border:none;background:#f4f3ef;border-radius:50%;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;transition:background 0.15s;" onmouseover="this.style.background='#e0e0db'" onmouseout="this.style.background='#f4f3ef'">+</button>
+    </div>
+
+    <script>
+        let currentArea = 'räkning';
+        let bookletPages = [];
+        let pageCounter = 0;
+        let bookletPrintMode = false;
+        let currentAnswers = [];
+        let coverPageEnabled = false;
+        let coverPageTitle = '';
+
+        function toggleCoverPage() {
+            coverPageEnabled = !coverPageEnabled;
+            const btn = document.getElementById('cover-toggle-btn');
+            const knob = document.getElementById('cover-toggle-knob');
+            const row = document.getElementById('cover-title-row');
+            if (btn) {
+                btn.setAttribute('aria-checked', coverPageEnabled ? 'true' : 'false');
+                btn.style.background = coverPageEnabled ? '#4f7c75' : '#d1d5db';
+            }
+            if (knob) knob.style.left = coverPageEnabled ? '21px' : '3px';
+            if (row) row.style.display = coverPageEnabled ? 'block' : 'none';
+            renderPreview();
+            applyZoom();
+        }
+
+        function renderCoverPage() {
+            const today = new Date().toLocaleDateString('sv-SE');
+            const title = (coverPageTitle || '').trim() || 'Mitt Matematikhäfte';
+            return `<div class="a4-page" style="justify-content:space-between;">
+                <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;padding:0 10mm;">
+                    <p style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.35em;font-weight:700;color:#8c8d92;margin-bottom:18px;">MATEMATIKUTFORSKAREN</p>
+                    <h1 style="font-family:'Crimson Pro',serif;font-size:2.8rem;font-weight:900;color:#4a4b50;line-height:1.15;margin-bottom:32px;">${title}</h1>
+                    <div style="display:flex;flex-direction:column;gap:18px;width:100%;max-width:260px;">
+                        <div style="display:flex;align-items:flex-end;gap:8px;justify-content:flex-start;">
+                            <span style="font-size:0.75rem;font-weight:700;color:#4a4b50;white-space:nowrap;margin-bottom:2px;">Namn:</span>
+                            <div style="flex:1;border-bottom:1.5px solid #b0b0b0;height:18px;"></div>
+                        </div>
+                        <div style="display:flex;align-items:flex-end;gap:8px;justify-content:flex-start;">
+                            <span style="font-size:0.75rem;font-weight:700;color:#4a4b50;white-space:nowrap;margin-bottom:2px;">Datum:</span>
+                            <div style="width:120px;border-bottom:1.5px solid #b0b0b0;height:18px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.5rem;color:#d1d5db;text-transform:uppercase;letter-spacing:0.2em;border-top:1px solid #f3f4f6;padding-top:12px;flex-shrink:0;">
+                    <span>© Matematikutforskaren – Pedagogiskt material</span>
+                    <span>${today}</span>
+                </div>
+            </div>`;
+        }
+
+        function updateBookletCounter() {
+            const el = document.getElementById('booklet-counter');
+            if (el) {
+                const n = bookletPages.length;
+                el.textContent = `Häfte: ${n} ${n === 1 ? 'sida' : 'sidor'}`;
+            }
+        }
+
+        function clearBooklet() {
+            if (bookletPages.length === 0) return;
+            if (!confirm('Vill du verkligen rensa alla sidor i häftet?')) return;
+            bookletPages = [];
+            pageCounter = 0;
+            renderBookletSidebar();
+            renderPreview();
+            applyZoom();
+            updateSettingsUI(currentArea);
+            generateWorksheet();
+        }
+
+        function printBooklet() {
+            bookletPrintMode = true;
+            window.print();
+        }
+
+        window.addEventListener('beforeprint', function () {
+            if (bookletPrintMode) {
+                document.body.classList.add('printing-booklet');
+            }
+            const isSingleFacit = !bookletPrintMode && (document.getElementById('facit-single')?.checked ?? false);
+            const isBookletFacit = bookletPrintMode && (document.getElementById('facit-booklet')?.checked ?? false);
+            if (isSingleFacit) {
+                const titleEl = document.getElementById('paper-title');
+                const title = titleEl ? titleEl.innerText : 'Arbetsblad';
+                updateFacitPage([{ title, answers: currentAnswers }]);
+                document.getElementById('facit-page-container').classList.add('facit-active');
+            } else if (isBookletFacit) {
+                updateFacitPage(bookletPages);
+                document.getElementById('facit-page-container').classList.add('facit-active');
+            }
+        });
+
+        window.addEventListener('afterprint', function () {
+            document.body.classList.remove('printing-booklet');
+            bookletPrintMode = false;
+            document.getElementById('facit-page-container').classList.remove('facit-active');
+        });
+
+        function updateFacitPage(pages) {
+            const today = new Date().toLocaleDateString('sv-SE');
+            const PAGES_PER_FACIT = 5;
+            const facitEl = document.getElementById('facit-page-container');
+
+            const headerHtml = `<div style="border-bottom:2px solid #4a4b50;padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;"><div><h2 style="font-size:1.5rem;font-weight:900;color:#4a4b50;font-family:'Crimson Pro',serif;">FACIT \u2013 L\u00c4RARDEL</h2><p style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.2em;font-weight:700;color:#8c8d92;margin-top:4px;">Matematikutforskaren</p></div><span style="font-size:0.6rem;color:#8c8d92;">${today}</span></div>`;
+
+            // Count how many chunks will actually produce content
+            let totalFacitPages = 0;
+            for (let i = 0; i < pages.length; i += PAGES_PER_FACIT) {
+                const chunk = pages.slice(i, i + PAGES_PER_FACIT);
+                if (chunk.some(p => p.answers && p.answers.length > 0)) {
+                    totalFacitPages++;
+                }
+            }
+
+            let allPagesHtml = '';
+            let facitPageNum = 0;
+            for (let i = 0; i < pages.length; i += PAGES_PER_FACIT) {
+                const chunk = pages.slice(i, i + PAGES_PER_FACIT);
+                let bodyHtml = '';
+                chunk.forEach(function(page, chunkIndex) {
+                    if (!page.answers || page.answers.length === 0) return;
+                    const pageNumber = i + chunkIndex + 1;
+                    const answerItems = page.answers.map(function(ans, j) {
+                        return `<span style="font-size:0.75rem;color:#4a4b50;"><strong>#${j+1}:</strong> ${ans}</span>`;
+                    }).join('');
+                    bodyHtml += `<div style="margin-bottom:16px;"><div style="font-weight:700;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;color:#4a4b50;border-bottom:1px solid #e5e4e0;padding-bottom:4px;margin-bottom:8px;">SIDA ${pageNumber}: ${page.title}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px;">${answerItems}</div></div>`;
+                });
+                if (bodyHtml) {
+                    facitPageNum++;
+                    const footerHtml = `<div style="margin-top:auto;padding-top:8px;flex-shrink:0;display:flex;justify-content:space-between;font-size:0.5rem;color:#d1d5db;text-transform:uppercase;letter-spacing:0.2em;border-top:1px solid #f3f4f6;"><span>\u00a9 Matematikutforskaren \u2013 Pedagogiskt material</span><span>Facit: Sida ${facitPageNum} av ${totalFacitPages}</span><span>${today}</span></div>`;
+                    allPagesHtml += `<div class="a4-page">${headerHtml}<div style="flex:1;">${bodyHtml}</div>${footerHtml}</div>`;
+                }
+            }
+
+            facitEl.innerHTML = allPagesHtml;
+        }
+
+        function renderPreview() {
+            const container = document.getElementById('preview-container');
+            const today = new Date().toLocaleDateString('sv-SE');
+            const PAGE_HEADER = `
+                <div class="flex justify-between items-start border-b-2 border-gray-100 pb-4 mb-6">
+                    <div>
+                        <h2 class="text-3xl font-black text-gray-800 tracking-tighter" style="font-family: 'Crimson Pro', serif;">__TITLE__</h2>
+                        <p class="text-[10px] text-soft-muted uppercase tracking-[0.2em] mt-1 font-bold">Matematikutforskaren</p>
+                    </div>
+                    <div class="flex items-end gap-2 text-sm text-gray-400">
+                        <span class="font-bold uppercase text-[8px] mb-1">Namn:</span>
+                        <div class="w-40 border-b border-gray-300 h-5"></div>
+                    </div>
+                </div>`;
+            const makePageFooter = (pageNum, total) => `
+                <div class="absolute bottom-6 left-12 right-12 flex justify-between items-center text-[8px] text-gray-300 uppercase tracking-widest border-t pt-3">
+                    <span>© Matematikutforskaren - Pedagogiskt material</span>
+                    <span>Sida ${pageNum} av ${total}</span>
+                    <span>${today}</span>
+                </div>`;
+
+            const totalBookletPages = bookletPages.length;
+            // Cover page is not counted in worksheet page numbering
+            let html = coverPageEnabled ? renderCoverPage() : '';
+            html += bookletPages.map((page, i) => `
+                <div class="a4-page">
+                    ${PAGE_HEADER.replace('__TITLE__', page.title)}
+                    <div class="${page.contentClass}" style="${page.contentStyle ? page.contentStyle + ';' : ''}flex:1;">${page.contentHTML}</div>
+                    ${makePageFooter(i + 1, totalBookletPages)}
+                </div>`).join('');
+
+            // Draft page (always last)
+            html += `
+                <div class="a4-page draft-page">
+                    <div class="flex justify-between items-start border-b-2 border-gray-100 pb-4 mb-6">
+                        <div>
+                            <h2 id="paper-title" class="text-3xl font-black text-gray-800 tracking-tighter" style="font-family: 'Crimson Pro', serif;">Arbetsblad</h2>
+                            <p class="text-[10px] text-soft-muted uppercase tracking-[0.2em] mt-1 font-bold">Matematikutforskaren</p>
+                        </div>
+                        <div class="flex items-end gap-2 text-sm text-gray-400">
+                            <span class="font-bold uppercase text-[8px] mb-1">Namn:</span>
+                            <div class="w-40 border-b border-gray-300 h-5"></div>
+                        </div>
+                    </div>
+                    <div id="content-area"></div>
+                    <div class="absolute bottom-6 left-12 right-12 flex justify-between items-center text-[8px] text-gray-300 uppercase tracking-widest border-t pt-3">
+                        <span>© Matematikutforskaren - Pedagogiskt material</span>
+                        <span>Sida 1 av 1</span>
+                        <span id="page-date">${today}</span>
+                    </div>
+                </div>`;
+
+            container.innerHTML = html;
+        }
+
+        function renderBookletSidebar() {
+            const list = document.getElementById('booklet-list');
+            if (bookletPages.length === 0) {
+                list.innerHTML = '<p class="text-[11px] text-soft-muted italic px-1">Inga sidor tillagda ännu.</p>';
+                updateBookletCounter();
+                return;
+            }
+            list.innerHTML = bookletPages.map((page, i) => `
+                <div class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-soft-bg">
+                    <span class="text-[12px] text-soft-text truncate">${i + 1}. ${page.title}</span>
+                    <button onclick="removeFromBooklet(${page.id})" class="text-gray-300 hover:text-red-400 transition text-sm ml-2 flex-shrink-0" title="Ta bort">✕</button>
+                </div>`).join('');
+            updateBookletCounter();
+        }
+
+        function addToBooklet() {
+            const contentArea = document.getElementById('content-area');
+            const titleEl = document.getElementById('paper-title');
+            if (!contentArea || !titleEl) return;
+            // Don't add error-state pages (e.g. "Välj minst 2 enheter")
+            if (contentArea.children.length === 0) return;
+
+            pageCounter++;
+            bookletPages.push({
+                id: pageCounter,
+                title: titleEl.innerText,
+                contentClass: contentArea.className,
+                contentStyle: contentArea.style.cssText,
+                contentHTML: contentArea.innerHTML,
+                answers: currentAnswers.slice()
+            });
+
+            renderBookletSidebar();
+            renderPreview();
+            applyZoom();
+            // Re-apply the title and regenerate fresh draft content
+            updateSettingsUI(currentArea);
+            generateWorksheet();
+        }
+
+        function removeFromBooklet(id) {
+            bookletPages = bookletPages.filter(p => p.id !== id);
+            renderBookletSidebar();
+            renderPreview();
+            applyZoom();
+            updateSettingsUI(currentArea);
+            generateWorksheet();
+        }
+
+        function setArea(area) {
+            currentArea = area;
+            document.querySelectorAll('.area-btn').forEach(btn => {
+                btn.classList.remove('bg-soft-bg', 'font-semibold', 'border-l-4', 'border-soft-green');
+            });
+            const activeBtn = document.getElementById('btn-' + area);
+            if(activeBtn) activeBtn.classList.add('bg-soft-bg', 'font-semibold', 'border-l-4', 'border-soft-green');
+            updateSettingsUI(area);
+            generateWorksheet();
+        }
+
+        function updateSettingsUI(area) {
+            const settings = document.getElementById('area-settings');
+            const title = document.getElementById('paper-title');
+            const settingsTitle = document.getElementById('settings-title');
+            if (settingsTitle) settingsTitle.textContent = area === 'räkning' ? 'Inställningar: Uppställning' : 'Inställningar';
+            let html = "";
+            switch(area) {
+                case 'räkning':
+                    html = `
+                        <div>
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Räknesätt</label>
+                            <select id="math-op" onchange="updateOpSettings(); generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                                <option value="+">Addition (+)</option>
+                                <option value="-">Subtraktion (−)</option>
+                                <option value="*">Multiplikation (×)</option>
+                                <option value="/">Division (÷)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Antal siffror</label>
+                            <select id="math-digits" onchange="updateMaxForDigits(); generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                                <option value="1">1 siffra (1–9)</option>
+                                <option value="2">2 siffror (10–99)</option>
+                                <option value="3" selected>3 siffror (100–999)</option>
+                                <option value="4">4 siffror (1 000–9 999)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Maxvärde (Talområde)</label>
+                            <input type="number" id="math-max" value="999" min="100" max="999" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;" />
+                        </div>
+                        <div id="op-specific-settings"></div>`;
+                    break;
+                case 'decimaltal':
+                    html = `
+                        <div>
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Delområde</label>
+                            <select id="dec-sub" onchange="updateDecimaltalSettings(); generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                                <option value="addition">Addition med decimaltal</option>
+                                <option value="subtraktion">Subtraktion med decimaltal</option>
+                                <option value="brakform">Bråkform → Decimalform</option>
+                                <option value="avrundning">Avrundning</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label id="dec-precision-label" class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Precision</label>
+                            <select id="dec-precision" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                                <option value="1">Tiondelar</option>
+                                <option value="2">Hundradelar</option>
+                                <option value="3">Tusendelar</option>
+                                <option value="0">Blandat</option>
+                            </select>
+                        </div>`;
+                    break;
+                case 'klockan':
+                    title.innerText = "Klockan";
+                    html = `<div><label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Typ</label><select id="clock-mode" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;"><option value="analog-write">Analog – Skriv tid</option><option value="analog-draw">Analog – Rita visare</option><option value="digital">Text till digital</option><option value="interval">Tidsskillnad</option></select></div><div><label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Svårighetsgrad</label><select id="clock-difficulty" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;"><option value="half">Hel/halvtimmar</option><option value="quarter">Kvartssteg</option><option value="five" selected>5-minutersintervall</option></select></div>`;
+                    break;
+                case 'bråk':
+                    title.innerText = "Bråk & Procent";
+                    html = `
+                        <div>
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Uppgiftstyp</label>
+                            <select id="frac-task-type" onchange="updateBråkSettings(); generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                                <option value="visual">Skriv bråket (Cirklar/Rektanglar)</option>
+                                <option value="addsub">Addition och subtraktion (samma nämnare)</option>
+                                <option value="fracpct">Bråk till procent</option>
+                                <option value="compare">Jämföra bråk</option>
+                                <option value="mixed">Bråkform och Blandad form</option>
+                                <option value="simplify">Förkorta och förlänga bråk</option>
+                                <option value="triple">Trippelkopplingen (Bråk, Decimal, Procent)</option>
+                            </select>
+                        </div>
+                        <div id="frac-sub-settings"></div>`;
+                    break;
+                case 'tallinjer':
+                    title.innerText = "Tallinjer";
+                    html = `
+                        <div>
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Talområde</label>
+                            <select id="nl-range" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                                <option value="mix">Blandat (alla områden)</option>
+                                <option value="0">0–500 (25-steg)</option>
+                                <option value="1">0–100 (10-steg)</option>
+                                <option value="2">−5 till 5 (1-steg)</option>
+                                <option value="3">0–1 (0,1 decimalsteg)</option>
+                            </select>
+                        </div>`;
+                    break;
+                case 'volym':
+                    title.innerText = "Volym";
+                    html = `
+                        <div>
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Kategori</label>
+                            <select id="volym-category" onchange="updateVolymSettings(); generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                                <option value="omvandling">Volymomvandling</option>
+                                <option value="berakna">Beräkna Volym (3D)</option>
+                            </select>
+                        </div>
+                        <div id="volym-sub-settings"></div>`;
+                    break;
+                case 'skala':
+                    title.innerText = "Skala & Längd";
+                    html = `
+                        <div>
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Kategori</label>
+                            <select id="skala-category" onchange="updateSkalaSettings(); generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                                <option value="langdomvandling">Längdomvandling</option>
+                                <option value="skala">Skala</option>
+                            </select>
+                        </div>
+                        <div id="skala-sub-settings"></div>`;
+                    break;
+                case 'geometri_objekt':
+                    html = `
+                        <div>
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Kategori</label>
+                            <select id="geo-category" onchange="updateGeometriSettings(); generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                                <option value="vinklar">Vinklar</option>
+                                <option value="omkrets">Omkrets</option>
+                                <option value="area">Area</option>
+                            </select>
+                        </div>
+                        <div id="geo-shapes-wrapper" style="display:none;">
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Figurer</label>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-3 p-3 bg-soft-bg rounded-xl">
+                                    <input type="checkbox" id="geo-kvadrat" checked onchange="generateWorksheet()" style="width:24px;height:24px;cursor:pointer;" />
+                                    <label for="geo-kvadrat" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Kvadrat</label>
+                                </div>
+                                <div class="flex items-center gap-3 p-3 bg-soft-bg rounded-xl">
+                                    <input type="checkbox" id="geo-rektangel" checked onchange="generateWorksheet()" style="width:24px;height:24px;cursor:pointer;" />
+                                    <label for="geo-rektangel" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Rektangel</label>
+                                </div>
+                                <div class="flex items-center gap-3 p-3 bg-soft-bg rounded-xl">
+                                    <input type="checkbox" id="geo-triangel" checked onchange="generateWorksheet()" style="width:24px;height:24px;cursor:pointer;" />
+                                    <label for="geo-triangel" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Triangel</label>
+                                </div>
+                                <div class="flex items-center gap-3 p-3 bg-soft-bg rounded-xl">
+                                    <input type="checkbox" id="geo-cirkel" checked onchange="generateWorksheet()" style="width:24px;height:24px;cursor:pointer;" />
+                                    <label for="geo-cirkel" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Cirkel</label>
+                                </div>
+                            </div>
+                        </div>`;
+                    break;
+                case 'koordinater':
+                    title.innerText = "Koordinatsystem";
+                    html = `
+                        <div>
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Systemtyp</label>
+                            <select id="koord-system" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                                <option value="first_quadrant">Första kvadranten (0 till 10)</option>
+                                <option value="four_quadrants">Fyra kvadranter (-10 till 10)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Uppgiftstyp</label>
+                            <select id="koord-task" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                                <option value="satt_ut">Sätt ut punkter</option>
+                                <option value="las_av">Läs av punkter</option>
+                            </select>
+                        </div>`;
+                    break;
+            }
+            settings.innerHTML = html;
+            if (area === 'räkning') {
+                updateOpSettings();
+            }
+            if (area === 'decimaltal') {
+                updateDecimaltalSettings();
+            }
+            if (area === 'skala') {
+                updateSkalaSettings();
+            }
+            if (area === 'geometri_objekt') {
+                updateGeometriSettings();
+            }
+            if (area === 'volym') {
+                updateVolymSettings();
+            }
+            if (area === 'bråk') {
+                updateBråkSettings();
+            }
+        }
+
+        function updateMaxForDigits() {
+            const digits = parseInt(document.getElementById('math-digits').value);
+            const minVal = digits === 1 ? 1 : Math.pow(10, digits - 1);
+            const maxDigitVal = Math.pow(10, digits) - 1;
+            const maxEl = document.getElementById('math-max');
+            if (maxEl) {
+                maxEl.min = minVal;
+                maxEl.max = maxDigitVal;
+                maxEl.value = maxDigitVal;
+            }
+        }
+
+        function updateOpSettings() {
+            const opEl = document.getElementById('math-op');
+            const container = document.getElementById('op-specific-settings');
+            if (!opEl || !container) return;
+            const op = opEl.value;
+            const opNames = { '+': 'Addition', '-': 'Subtraktion', '*': 'Multiplikation', '/': 'Division' };
+            const title = document.getElementById('paper-title');
+            if (title) title.innerText = 'Uppställning: ' + (opNames[op] || op);
+            let html = '';
+            if (op === '+') {
+                html = `
+                    <div class="flex items-center gap-3 p-3 bg-soft-bg rounded-xl">
+                        <input type="checkbox" id="math-regrouping" checked onchange="generateWorksheet()" style="width:24px;height:24px;cursor:pointer;" />
+                        <label for="math-regrouping" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Inkludera tiotalsövergång</label>
+                    </div>`;
+            } else if (op === '-') {
+                html = `
+                    <div class="flex items-center gap-3 p-3 bg-soft-bg rounded-xl">
+                        <input type="checkbox" id="math-borrowing" checked onchange="generateWorksheet()" style="width:24px;height:24px;cursor:pointer;" />
+                        <label for="math-borrowing" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Inkludera växling</label>
+                    </div>`;
+            } else if (op === '*') {
+                html = `
+                    <div>
+                        <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Antal siffror i faktor 2</label>
+                        <select id="math-factor2-digits" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                            <option value="1">1 siffra</option>
+                            <option value="2">2 siffror</option>
+                            <option value="3">3 siffror</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-soft-bg rounded-xl">
+                        <input type="checkbox" id="math-carry" checked onchange="generateWorksheet()" style="width:24px;height:24px;cursor:pointer;" />
+                        <label for="math-carry" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Inkludera minnessiffra</label>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-soft-bg rounded-xl">
+                        <input type="checkbox" id="math-mult-powers" onchange="generateWorksheet()" style="width:24px;height:24px;cursor:pointer;" />
+                        <label for="math-mult-powers" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Multiplicera med 10, 100, 1000</label>
+                    </div>`;
+            } else if (op === '/') {
+                html = `
+                    <div class="flex items-center gap-3 p-3 bg-soft-bg rounded-xl">
+                        <input type="checkbox" id="math-div-carry" checked onchange="generateWorksheet()" style="width:24px;height:24px;cursor:pointer;" />
+                        <label for="math-div-carry" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Inkludera minnessiffra/rest i steg</label>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-soft-bg rounded-xl">
+                        <input type="checkbox" id="math-div-powers" onchange="generateWorksheet()" style="width:24px;height:24px;cursor:pointer;" />
+                        <label for="math-div-powers" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Dividera med 10, 100, 1000</label>
+                    </div>`;
+            }
+            html += `
+                    <div class="flex items-center gap-3 p-3 bg-soft-bg rounded-xl">
+                        <input type="checkbox" id="math-use-decimals" onchange="toggleDecimalsSettings(); generateWorksheet()" style="width:24px;height:24px;cursor:pointer;" />
+                        <label for="math-use-decimals" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Använd decimaltal</label>
+                    </div>
+                    <div id="decimal-count-wrapper" style="display:none;">
+                        <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Antal decimaler</label>
+                        <select id="math-decimal-count" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                            <option value="1">1 decimal</option>
+                            <option value="2">2 decimaler</option>
+                            <option value="3">3 decimaler</option>
+                        </select>
+                    </div>`;
+            container.innerHTML = html;
+        }
+
+        function toggleDecimalsSettings() {
+            const useDecimals = document.getElementById('math-use-decimals')?.checked ?? false;
+            const wrapper = document.getElementById('decimal-count-wrapper');
+            if (wrapper) wrapper.style.display = useDecimals ? 'block' : 'none';
+        }
+
+        function applyAdaptiveGrid(container, cols) {
+            container.className = "";
+            container.style.cssText =
+                "display:grid;" +
+                "grid-template-columns:repeat(" + cols + ",1fr);" +
+                "grid-auto-rows:1fr;" +
+                "align-content:stretch;" +
+                "height:100%;" +
+                "min-height:0;" +
+                "gap:6px 12px;";
+        }
+
+        function applyAdaptiveFlex(container, extraStyle) {
+            container.className = "";
+            container.style.cssText =
+                "display:flex;" +
+                "flex-direction:column;" +
+                "height:100%;" +
+                "min-height:0;" +
+                (extraStyle || "");
+        }
+
+        // ── KOORDINATSYSTEM SVG BUILDER ──────────────────────────────────────────
+        function buildKoordSVG(systemType, points, taskType) {
+            const isFirst = systemType === 'first_quadrant';
+            const CELL = isFirst ? 21 : 15;
+            const UNITS = isFirst ? 10 : 20;
+            const HALF = UNITS / 2;
+            const PL = 30, PT = 20, PR = 24, PB = 26;
+            const GRID = CELL * UNITS;
+            const W = PL + GRID + PR;
+            const H = PT + GRID + PB;
+
+            // Origin pixel position
+            const OX = isFirst ? PL : PL + GRID / 2;
+            const OY = isFirst ? PT + GRID : PT + GRID / 2;
+
+            const px = x => OX + x * CELL;
+            const py = y => OY - y * CELL;
+
+            const xMin = isFirst ? 0 : -HALF;
+            const xMax = isFirst ? UNITS : HALF;
+            const yMin = isFirst ? 0 : -HALF;
+            const yMax = isFirst ? UNITS : HALF;
+
+            // Grid lines
+            let gridLines = '';
+            for (let i = xMin; i <= xMax; i++) {
+                const isMajor = isFirst ? true : (i % 5 === 0);
+                gridLines += `<line x1="${px(i).toFixed(1)}" y1="${py(yMin).toFixed(1)}" x2="${px(i).toFixed(1)}" y2="${py(yMax).toFixed(1)}" stroke="${isMajor ? '#ccc' : '#e8e8e8'}" stroke-width="${isMajor ? '0.7' : '0.4'}"/>`;
+            }
+            for (let j = yMin; j <= yMax; j++) {
+                const isMajor = isFirst ? true : (j % 5 === 0);
+                gridLines += `<line x1="${px(xMin).toFixed(1)}" y1="${py(j).toFixed(1)}" x2="${px(xMax).toFixed(1)}" y2="${py(j).toFixed(1)}" stroke="${isMajor ? '#ccc' : '#e8e8e8'}" stroke-width="${isMajor ? '0.7' : '0.4'}"/>`;
+            }
+
+            // Axes
+            let axes = '';
+            const xAxisY = py(0).toFixed(1);
+            const yAxisX = px(0).toFixed(1);
+            const xEnd = (px(xMax) + 10).toFixed(1);
+            const yEnd = (py(yMax) - 10).toFixed(1);
+            const xStart = (px(xMin) - (isFirst ? 4 : 4)).toFixed(1);
+            const yStart = (py(yMin) + (isFirst ? 4 : 4)).toFixed(1);
+
+            axes += `<line x1="${xStart}" y1="${xAxisY}" x2="${xEnd}" y2="${xAxisY}" stroke="#222" stroke-width="1.8"/>`;
+            axes += `<line x1="${yAxisX}" y1="${yStart}" x2="${yAxisX}" y2="${yEnd}" stroke="#222" stroke-width="1.8"/>`;
+
+            // Arrowheads
+            const axE = parseFloat(xEnd), ayE = parseFloat(xAxisY);
+            axes += `<polygon points="${axE},${ayE} ${axE - 6},${ayE - 3} ${axE - 6},${ayE + 3}" fill="#222"/>`;
+            const bxE = parseFloat(yAxisX), byE = parseFloat(yEnd);
+            axes += `<polygon points="${bxE},${byE} ${bxE - 3},${byE + 6} ${bxE + 3},${byE + 6}" fill="#222"/>`;
+
+            // Axis labels x / y
+            axes += `<text x="${(axE + 5).toFixed(1)}" y="${(ayE + 4).toFixed(1)}" font-size="13" font-weight="700" font-style="italic" fill="#222" font-family="Inter,sans-serif">x</text>`;
+            axes += `<text x="${(bxE + 5).toFixed(1)}" y="${(byE + 1).toFixed(1)}" font-size="13" font-weight="700" font-style="italic" fill="#222" font-family="Inter,sans-serif">y</text>`;
+
+            // Tick marks and numbers
+            let labels = '';
+            const numFS = isFirst ? 9 : 7;
+            const step = isFirst ? 1 : 2;
+            const tickLen = 3;
+
+            for (let i = xMin; i <= xMax; i++) {
+                if (i === 0) continue;
+                if (i % step !== 0) continue;
+                const tx = px(i).toFixed(1);
+                const ty = py(0).toFixed(1);
+                axes += `<line x1="${tx}" y1="${(parseFloat(ty) - tickLen).toFixed(1)}" x2="${tx}" y2="${(parseFloat(ty) + tickLen).toFixed(1)}" stroke="#222" stroke-width="1"/>`;
+                labels += `<text x="${tx}" y="${(parseFloat(ty) + 16).toFixed(1)}" font-size="${numFS}" fill="#555" text-anchor="middle" font-family="Inter,sans-serif">${i}</text>`;
+            }
+            for (let j = yMin; j <= yMax; j++) {
+                if (j === 0) continue;
+                if (j % step !== 0) continue;
+                const tx = px(0).toFixed(1);
+                const ty = py(j).toFixed(1);
+                axes += `<line x1="${(parseFloat(tx) - tickLen).toFixed(1)}" y1="${ty}" x2="${(parseFloat(tx) + tickLen).toFixed(1)}" y2="${ty}" stroke="#222" stroke-width="1"/>`;
+                labels += `<text x="${(parseFloat(tx) - 6).toFixed(1)}" y="${(parseFloat(ty) + 3).toFixed(1)}" font-size="${numFS}" fill="#555" text-anchor="end" font-family="Inter,sans-serif">${j}</text>`;
+            }
+            // Origin label "0"
+            labels += `<text x="${(px(0) - 6).toFixed(1)}" y="${(py(0) + 14).toFixed(1)}" font-size="${numFS}" fill="#555" text-anchor="end" font-family="Inter,sans-serif">0</text>`;
+
+            // Plot points for 'las_av'
+            let plotted = '';
+            if (taskType === 'las_av' && points) {
+                points.forEach(pt => {
+                    const cx = parseFloat(px(pt.x).toFixed(1));
+                    const cy = parseFloat(py(pt.y).toFixed(1));
+                    plotted += `<circle cx="${cx}" cy="${cy}" r="${isFirst ? 4 : 3.5}" fill="#4f7c75" stroke="white" stroke-width="1.5"/>`;
+                    // Offset label to avoid overlapping the dot; prefer upper-right
+                    const lx = (cx + (pt.x <= xMax - (isFirst ? 1 : 2) ? 7 : -7)).toFixed(1);
+                    const ly = (cy - 7).toFixed(1);
+                    const anchor = pt.x <= xMax - (isFirst ? 1 : 2) ? 'start' : 'end';
+                    plotted += `<text x="${lx}" y="${ly}" font-size="11" font-weight="700" fill="#4f7c75" text-anchor="${anchor}" font-family="Inter,sans-serif">${pt.label}</text>`;
+                });
+            }
+
+            return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;flex-shrink:0;" xmlns="http://www.w3.org/2000/svg">${gridLines}${axes}${labels}${plotted}</svg>`;
+        }
+
+        function generateWorksheet() {
+            const container = document.getElementById('content-area');
+            container.innerHTML = '';
+            currentAnswers = [];
+            
+            if (currentArea === 'räkning') {
+                const op = document.getElementById('math-op').value;
+                const digits = parseInt(document.getElementById('math-digits').value);
+                const maxVal = Math.max(1, parseInt(document.getElementById('math-max').value) || 999);
+                const useDecimals = document.getElementById('math-use-decimals')?.checked ?? false;
+                const decimalCount = useDecimals ? parseInt(document.getElementById('math-decimal-count')?.value ?? '1') : 0;
+                const decFactor = Math.pow(10, decimalCount);
+
+                const minVal = digits === 1 ? 1 : Math.pow(10, digits - 1);
+                const maxDigitVal = Math.pow(10, digits) - 1;
+                const effectiveMax = Math.min(maxVal, maxDigitVal);
+                const safeMin = Math.min(minVal, effectiveMax);
+
+                function randNum() {
+                    const intPart = Math.floor(Math.random() * (effectiveMax - safeMin + 1)) + safeMin;
+                    if (!useDecimals) return intPart;
+                    const decPart = Math.floor(Math.random() * decFactor);
+                    return parseFloat((intPart + decPart / decFactor).toFixed(decimalCount));
+                }
+
+                applyAdaptiveGrid(container, 3);
+                const seenRäkning = new Set();
+                for (let i = 0; i < 15; i++) {
+                    let n1, n2;
+                    let dedupAttempts = 0;
+
+                    do {
+                    if (op === '+') {
+                        const allowRegrouping = document.getElementById('math-regrouping')?.checked ?? true;
+                        let attempts = 0;
+                        do {
+                            n1 = randNum();
+                            n2 = randNum();
+                            attempts++;
+                        } while (!allowRegrouping && !noRegroupingCheck(Math.round(n1 * decFactor), Math.round(n2 * decFactor)) && attempts < 200);
+
+                    } else if (op === '-') {
+                        const allowBorrowing = document.getElementById('math-borrowing')?.checked ?? true;
+                        let attempts = 0;
+                        do {
+                            n1 = randNum();
+                            n2 = randNum();
+                            if (n1 < n2) { [n1, n2] = [n2, n1]; }
+                            attempts++;
+                        } while (!allowBorrowing && !noBorrowingCheck(Math.round(n1 * decFactor), Math.round(n2 * decFactor)) && attempts < 200);
+
+                    } else if (op === '*') {
+                        const multPowers = document.getElementById('math-mult-powers')?.checked ?? false;
+                        const allowCarry = document.getElementById('math-carry')?.checked ?? true;
+                        const factor2Digits = parseInt(document.getElementById('math-factor2-digits')?.value ?? '1');
+                        if (multPowers) {
+                            n1 = randNum();
+                            n2 = [10, 100, 1000][Math.floor(Math.random() * 3)];
+                        } else {
+                            const f2Min = factor2Digits === 1 ? 1 : Math.pow(10, factor2Digits - 1);
+                            const f2Max = Math.pow(10, factor2Digits) - 1;
+                            if (!allowCarry && factor2Digits === 1) {
+                                let attempts = 0;
+                                do {
+                                    n1 = randNum();
+                                    n2 = Math.floor(Math.random() * (f2Max - f2Min + 1)) + f2Min;
+                                    attempts++;
+                                } while (!noMultiplyCarryCheck(Math.round(n1 * decFactor), n2) && attempts < 200);
+                            } else {
+                                n1 = randNum();
+                                n2 = Math.floor(Math.random() * (f2Max - f2Min + 1)) + f2Min;
+                            }
+                        }
+
+                    } else if (op === '/') {
+                        const divPowers = document.getElementById('math-div-powers')?.checked ?? false;
+                        const allowDivCarry = document.getElementById('math-div-carry')?.checked ?? true;
+                        if (useDecimals) {
+                            if (divPowers) {
+                                n2 = [10, 100, 1000][Math.floor(Math.random() * 3)];
+                                // Build n1 as (mult * n2 + nonZeroRem) so result always has a non-zero decimal part
+                                const maxMult = Math.max(1, Math.floor((effectiveMax * decFactor - n2) / n2));
+                                const minMult = Math.max(1, Math.ceil(safeMin * decFactor / n2));
+                                const mult = minMult <= maxMult ? Math.floor(Math.random() * (maxMult - minMult + 1)) + minMult : 1;
+                                // remainder in [1, n2-1] ensures the last decimal digit is non-zero
+                                const remainder = Math.floor(Math.random() * (n2 - 1)) + 1;
+                                n1 = parseFloat(((mult * n2 + remainder) / decFactor).toFixed(decimalCount));
+                            } else if (!allowDivCarry) {
+                                const maxDivisor = Math.min(9, effectiveMax);
+                                n2 = Math.max(2, Math.floor(Math.random() * (maxDivisor - 1)) + 2);
+                                let attempts = 0;
+                                let n1_scaled;
+                                do {
+                                    const maxQ_int = Math.max(1, Math.floor(effectiveMax * decFactor / n2));
+                                    const minQ_int = Math.max(1, Math.ceil(safeMin * decFactor / n2));
+                                    const q_int = Math.floor(Math.random() * (maxQ_int - minQ_int + 1)) + minQ_int;
+                                    n1_scaled = q_int * n2;
+                                    n1 = parseFloat((n1_scaled / decFactor).toFixed(decimalCount));
+                                    attempts++;
+                                } while (!noDivStepRemainderCheck(n1_scaled, n2) && attempts < 200);
+                            } else {
+                                const maxDivisor = Math.min(9, effectiveMax);
+                                n2 = Math.max(2, Math.floor(Math.random() * (maxDivisor - 1)) + 2);
+                                const maxQ_int = Math.max(1, Math.floor(effectiveMax * decFactor / n2));
+                                const minQ_int = Math.max(1, Math.ceil(safeMin * decFactor / n2));
+                                const q_int = minQ_int <= maxQ_int ? Math.floor(Math.random() * (maxQ_int - minQ_int + 1)) + minQ_int : 1;
+                                n1 = parseFloat((q_int * n2 / decFactor).toFixed(decimalCount));
+                            }
+                        } else {
+                            if (divPowers) {
+                                n2 = [10, 100, 1000][Math.floor(Math.random() * 3)];
+                                const maxQuotient = Math.max(1, Math.floor((effectiveMax - n2 + 1) / n2));
+                                const quotient = Math.floor(Math.random() * maxQuotient) + 1;
+                                // Add a random non-zero remainder digit so result always has a decimal
+                                const remainder = Math.floor(Math.random() * (n2 - 1)) + 1;
+                                n1 = n2 * quotient + remainder;
+                            } else if (!allowDivCarry) {
+                                const maxDivisor = Math.min(9, effectiveMax);
+                                n2 = Math.max(2, Math.floor(Math.random() * (maxDivisor - 1)) + 2);
+                                let attempts = 0;
+                                do {
+                                    const maxQ = Math.max(1, Math.floor(effectiveMax / n2));
+                                    const q = Math.floor(Math.random() * maxQ) + 1;
+                                    n1 = n2 * q;
+                                    attempts++;
+                                } while (!noDivStepRemainderCheck(n1, n2) && attempts < 200);
+                            } else {
+                                const maxDivisor = Math.min(9, effectiveMax);
+                                n2 = Math.max(2, Math.floor(Math.random() * (maxDivisor - 1)) + 2);
+                                const maxQuotient = Math.max(1, Math.floor(effectiveMax / n2));
+                                const quotient = Math.floor(Math.random() * maxQuotient) + 1;
+                                n1 = n2 * quotient;
+                            }
+                        }
+                    } // end op branches
+                    dedupAttempts++;
+                    } while (seenRäkning.has(`${n1}${op}${n2}`) && dedupAttempts < 100);
+                    seenRäkning.add(`${n1}${op}${n2}`);
+
+                    const opSymbol = op === '*' ? '×' : op === '/' ? '÷' : op;
+                    let rawAnswer;
+                    if (op === '+') rawAnswer = n1 + n2;
+                    else if (op === '-') rawAnswer = n1 - n2;
+                    else if (op === '*') rawAnswer = n1 * n2;
+                    else rawAnswer = n1 / n2;
+                    const ansStr = useDecimals ? parseFloat(rawAnswer.toFixed(decimalCount)).toString().replace('.', ',') : String(Math.round(rawAnswer));
+                    currentAnswers.push(ansStr);
+                    const div = document.createElement('div');
+                    div.className = "flex flex-col items-center relative pt-4 border-b border-gray-50";
+                    if (op === '/') {
+                        // Swedish kort division: fraction-style layout
+                        const absN1 = Math.abs(n1);
+                        let numHtml;
+                        if (useDecimals) {
+                            const fixed = absN1.toFixed(decimalCount);
+                            const [intPart, decPart] = fixed.split('.');
+                            const intSpans = intPart.split('').map(c => `<span>${c}</span>`).join('');
+                            const decSpans = decPart.split('').map(c => `<span>${c}</span>`).join('');
+                            numHtml = `<div style="display:inline-flex;gap:4px;font-family:'Courier New',monospace;font-size:1.3rem;line-height:2rem;">${intSpans}<span style="margin:0 1px;">,</span>${decSpans}</div>`;
+                        } else {
+                            const spans = String(absN1).split('').map(c => `<span>${c}</span>`).join('');
+                            numHtml = `<div style="display:inline-flex;gap:4px;font-family:'Courier New',monospace;font-size:1.3rem;line-height:2rem;">${spans}</div>`;
+                        }
+                        const divisorStr = String(Math.abs(n2));
+                        div.innerHTML = `<span class="absolute top-0 left-0 text-[8px] font-bold text-gray-300">#${i+1}</span><div style="display:inline-flex;align-items:center;gap:8px;"><div style="display:inline-flex;flex-direction:column;align-items:center;"><div style="display:inline-flex;flex-direction:column;">${numHtml}<div style="width:100%;border-top:2px solid #000;"></div></div><div style="font-family:'Courier New',monospace;font-size:1.3rem;line-height:2rem;text-align:center;">${divisorStr}</div></div><span style="font-family:'Courier New',monospace;font-size:1.3rem;line-height:2rem;">=</span><div style="width:4rem;border-bottom:1.5px solid #000;"></div></div><div class="w-full h-8 bg-gray-50/40 rounded mt-2"></div>`;
+                    } else if (useDecimals) {
+                        const gridStyle = `grid-template-columns: 1.3rem repeat(4, 1.3rem) 0.8rem repeat(${decimalCount}, 1.3rem)`;
+                        const n2IsDecimal = (op === '+' || op === '-');
+                        const n1Html = renderDigitsDecimal(n1, decimalCount);
+                        const n2Html = n2IsDecimal ? renderDigitsDecimal(n2, decimalCount) : renderIntegerInDecimalGrid(n2, decimalCount);
+                        div.innerHTML = `<span class="absolute top-0 left-0 text-[8px] font-bold text-gray-300">#${i+1}</span><div class="math-grid" style="${gridStyle}"><div></div>${n1Html}<div>${opSymbol}</div>${n2Html}</div><div class="w-full h-8 bg-gray-50/40 rounded mt-2"></div>`;
+                    } else {
+                        div.innerHTML = `<span class="absolute top-0 left-0 text-[8px] font-bold text-gray-300">#${i+1}</span><div class="math-grid"><div></div>${renderDigits(n1)}<div>${opSymbol}</div>${renderDigits(n2)}</div><div class="w-full h-8 bg-gray-50/40 rounded mt-2"></div>`;
+                    }
+                    container.appendChild(div);
+                }
+            } else if (currentArea === 'decimaltal') {
+                const sub = document.getElementById('dec-sub')?.value || 'addition';
+                const precisionVal = document.getElementById('dec-precision')?.value || '1';
+                applyAdaptiveGrid(container, 2);
+
+                function getDecPlaces() {
+                    if (precisionVal === '0') return Math.floor(Math.random() * 3) + 1;
+                    return parseInt(precisionVal);
+                }
+
+                if (sub === 'addition' || sub === 'subtraktion') {
+                    const isSubtraction = sub === 'subtraktion';
+                    const seenDec = new Set();
+                    for (let i = 0; i < 20; i++) {
+                        let n1, n2, level, dedupAttempts = 0;
+                        do {
+                            level = getDecPlaces();
+                            n1 = parseFloat((Math.random() * 9 + 1).toFixed(level));
+                            n2 = parseFloat((Math.random() * 9 + 1).toFixed(level));
+                            if (isSubtraction && n1 < n2) { [n1, n2] = [n2, n1]; }
+                            dedupAttempts++;
+                        } while (seenDec.has(`${n1}${isSubtraction ? '-' : '+'}${n2}`) && dedupAttempts < 100);
+                        seenDec.add(`${n1}${isSubtraction ? '-' : '+'}${n2}`);
+                        const ans = parseFloat((isSubtraction ? n1 - n2 : n1 + n2).toFixed(level));
+                        currentAnswers.push(ans.toFixed(level).replace('.', ','));
+                        const op = isSubtraction ? '−' : '+';
+                        const n1Str = n1.toFixed(level).replace('.', ',');
+                        const n2Str = n2.toFixed(level).replace('.', ',');
+                        const div = document.createElement('div');
+                        div.className = "flex justify-between items-center p-3 border-b border-gray-100";
+                        div.innerHTML = `<span class="text-[9px] font-bold text-gray-300 w-4">${i+1}</span><span class="text-lg font-medium">${n1Str} ${op} ${n2Str} =</span><span class="w-24 border-b border-dotted border-gray-400 h-6"></span>`;
+                        container.appendChild(div);
+                    }
+                } else if (sub === 'brakform') {
+                    const seenBrak = new Set();
+                    const brakformMaxTasks = precisionVal === '0' ? 20 : Math.min(20, parseInt(precisionVal) - 1);
+                    for (let i = 0; i < brakformMaxTasks; i++) {
+                        let den, num, dedupAttempts = 0;
+                        do {
+                            if (precisionVal === '0') {
+                                den = [10, 100, 1000][Math.floor(Math.random() * 3)];
+                            } else {
+                                den = parseInt(precisionVal);
+                            }
+                            num = Math.floor(Math.random() * (den - 1)) + 1;
+                            dedupAttempts++;
+                        } while (seenBrak.has(`${num}/${den}`) && dedupAttempts < 100);
+                        seenBrak.add(`${num}/${den}`);
+                        const decPlaces = den === 10 ? 1 : den === 100 ? 2 : 3;
+                        const ans = (num / den).toFixed(decPlaces).replace('.', ',');
+                        currentAnswers.push(ans);
+                        const div = document.createElement('div');
+                        div.className = "flex justify-between items-center p-3 border-b border-gray-100";
+                        div.innerHTML = `<span class="text-[9px] font-bold text-gray-300 w-4 flex-shrink-0">${i+1}</span><span class="text-lg font-medium flex items-center gap-1"><span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;font-size:0.9rem;vertical-align:middle;"><span style="border-bottom:1.5px solid #222;padding:0 3px;">${num}</span><span style="padding:0 3px;">${den}</span></span><span style="margin-left:3px;">=</span></span><span class="w-24 border-b border-dotted border-gray-400 h-6 ml-2 flex-shrink-0"></span>`;
+                        container.appendChild(div);
+                    }
+                } else if (sub === 'avrundning') {
+                    // Single-column layout — full page width, no text truncation
+                    container.className = "";
+                    container.style.cssText = "display:flex;flex-direction:column;justify-content:space-between;width:100%;padding-left:4px;padding-right:4px;";
+
+                    const roundTarget = precisionVal;
+                    const seenAvrund = new Set();
+                    const targetNames = { heltal: 'heltal', '1': 'tiondel', '2': 'hundradel', '3': 'tusendel' };
+                    const taskCount = 12; // max 12 tasks for better spacing
+                    for (let i = 0; i < taskCount; i++) {
+                        let target, numDecimals, num, rounded, dedupAttempts = 0;
+                        do {
+                            if (roundTarget === '0') {
+                                const opts = ['heltal', '1', '2'];
+                                target = opts[Math.floor(Math.random() * opts.length)];
+                            } else {
+                                target = roundTarget;
+                            }
+                            if (target === 'heltal') {
+                                numDecimals = Math.floor(Math.random() * 2) + 1;
+                                num = parseFloat((Math.random() * 19 + 1).toFixed(numDecimals));
+                                rounded = Math.round(num);
+                            } else {
+                                // Ensure at least one extra decimal beyond the rounding target
+                                // e.g. tiondel (1): 2 or 3 decimals; hundradel (2): 3 decimals; tusendel (3): 3 or 4 decimals
+                                const base = parseInt(target);
+                                numDecimals = base + 1 + (Math.random() < 0.5 ? 1 : 0);
+                                num = parseFloat((Math.random() * 19 + 1).toFixed(numDecimals));
+                                rounded = parseFloat(num.toFixed(base));
+                            }
+                            dedupAttempts++;
+                        } while (seenAvrund.has(`${num.toFixed(numDecimals)}:${target}`) && dedupAttempts < 100);
+                        seenAvrund.add(`${num.toFixed(numDecimals)}:${target}`);
+                        const numStr = num.toFixed(numDecimals).replace('.', ',');
+                        const ansStr = target === 'heltal' ? String(rounded) : rounded.toFixed(parseInt(target)).replace('.', ',');
+                        currentAnswers.push(ansStr);
+                        const div = document.createElement('div');
+                        div.style.cssText = "display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid #e5e7eb;";
+                        div.innerHTML =
+                            `<span style="font-size:0.75rem;font-weight:900;color:#9ca3af;flex-shrink:0;min-width:22px;">${i+1}.</span>` +
+                            `<span style="font-family:'Crimson Pro',serif;font-size:1.05rem;font-weight:600;white-space:nowrap;">Avrunda ${numStr} till n\u00e4rmaste ${targetNames[target]}:</span>` +
+                            `<div style="border-bottom:2px solid #111;width:140px;height:18px;flex-shrink:0;"></div>`;
+                        container.appendChild(div);
+                    }
+                }
+            } else if (currentArea === 'klockan') {
+                const mode = document.getElementById('clock-mode')?.value || 'analog-write';
+                const difficulty = document.getElementById('clock-difficulty')?.value || 'five';
+
+                // Allowed minutes based on difficulty
+                const minutesByDifficulty = { half: [0, 30], quarter: [0, 15, 30, 45], five: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55] };
+                const allowedMins = minutesByDifficulty[difficulty] || minutesByDifficulty.five;
+
+                // Swedish number words 1–12
+                const SW_NUMS = ['', 'ett', 'två', 'tre', 'fyra', 'fem', 'sex', 'sju', 'åtta', 'nio', 'tio', 'elva', 'tolv'];
+
+                function timeToSwedish(h, m) {
+                    const nextH = h === 12 ? 1 : h + 1;
+                    if (m === 0)  return 'klockan ' + SW_NUMS[h];
+                    if (m === 5)  return 'fem över ' + SW_NUMS[h];
+                    if (m === 10) return 'tio över ' + SW_NUMS[h];
+                    if (m === 15) return 'kvart över ' + SW_NUMS[h];
+                    if (m === 20) return 'tjugo över ' + SW_NUMS[h];
+                    if (m === 25) return 'fem i halv ' + SW_NUMS[nextH];
+                    if (m === 30) return 'halv ' + SW_NUMS[nextH];
+                    if (m === 35) return 'fem över halv ' + SW_NUMS[nextH];
+                    if (m === 40) return 'tjugo i ' + SW_NUMS[nextH];
+                    if (m === 45) return 'kvart i ' + SW_NUMS[nextH];
+                    if (m === 50) return 'tio i ' + SW_NUMS[nextH];
+                    if (m === 55) return 'fem i ' + SW_NUMS[nextH];
+                    return h + ':' + (m < 10 ? '0' + m : m);
+                }
+
+                function makeClockSVG(h, m, showHands, px) {
+                    const hAngle = (h % 12) * 30 + m * 0.5;
+                    const mAngle = m * 6;
+                    const ticks = [...Array(60)].map((_, j) => {
+                        if (j % 5 === 0) return '<line x1="50" y1="5" x2="50" y2="15" stroke="#333" stroke-width="2" transform="rotate(' + (j * 6) + ' 50 50)"/>';
+                        return '<line x1="50" y1="8" x2="50" y2="12" stroke="#bbb" stroke-width="1" transform="rotate(' + (j * 6) + ' 50 50)"/>';
+                    }).join('');
+                    const nums = [...Array(12)].map((_, j) => {
+                        const ang = (j + 1) * 30 * Math.PI / 180;
+                        const x = (50 + 35 * Math.sin(ang)).toFixed(1);
+                        const y = (50 - 35 * Math.cos(ang) + 3.5).toFixed(1);
+                        return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="9" font-family="Inter,sans-serif" fill="#111" font-weight="600">' + (j + 1) + '</text>';
+                    }).join('');
+                    const hands = showHands
+                        ? '<line x1="50" y1="50" x2="50" y2="26" stroke="#111" stroke-width="3.5" transform="rotate(' + hAngle + ' 50 50)" stroke-linecap="round"/>' +
+                          '<line x1="50" y1="54" x2="50" y2="16" stroke="#444" stroke-width="2" transform="rotate(' + mAngle + ' 50 50)" stroke-linecap="round"/>'
+                        : '';
+                    return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 100 100">' +
+                        '<circle cx="50" cy="50" r="47" fill="white" stroke="#222" stroke-width="2.5"/>' +
+                        ticks + nums +
+                        '<circle cx="50" cy="50" r="3" fill="#111"/>' +
+                        hands + '</svg>';
+                }
+
+                function pickClockTime(seen) {
+                    let h, m, attempts = 0;
+                    do {
+                        h = Math.floor(Math.random() * 12) + 1;
+                        m = allowedMins[Math.floor(Math.random() * allowedMins.length)];
+                        attempts++;
+                    } while (seen.has(h + ':' + m) && attempts < 100);
+                    seen.add(h + ':' + m);
+                    return { h, m };
+                }
+
+                const seenTimes = new Set();
+
+                if (mode === 'analog-write') {
+                    // 4-column grid, 12 tasks – analog clocks with hands, two answer lines (fm/em)
+                    applyAdaptiveGrid(container, 4);
+                    for (let i = 0; i < 12; i++) {
+                        const { h, m } = pickClockTime(seenTimes);
+                        const mStr = m < 10 ? '0' + m : m;
+                        currentAnswers.push(h + ':' + mStr + ' (fm) / ' + (h + 12) + ':' + mStr + ' (em)');
+                        const div = document.createElement('div');
+                        div.className = 'flex flex-col items-center';
+                        div.style.cssText = 'gap:4px;padding:4px 2px;';
+                        div.innerHTML = makeClockSVG(h, m, true, 75) +
+                            '<div style="display:flex;flex-direction:column;gap:3px;width:100%;max-width:90px;margin-top:14px;">' +
+                            '<div style="display:flex;align-items:center;gap:3px;font-size:8.5px;">' +
+                            '<span style="white-space:nowrap;font-weight:700;color:#444;">Fm:</span>' +
+                            '<div style="flex:1;border-bottom:1.5px solid #999;min-width:30px;"></div></div>' +
+                            '<div style="display:flex;align-items:center;gap:3px;font-size:8.5px;">' +
+                            '<span style="white-space:nowrap;font-weight:700;color:#444;">Em:</span>' +
+                            '<div style="flex:1;border-bottom:1.5px solid #999;min-width:30px;"></div></div></div>';
+                        container.appendChild(div);
+                    }
+                } else if (mode === 'analog-draw') {
+                    // 4-column grid, 12 tasks – empty clock face, student draws hands
+                    applyAdaptiveGrid(container, 4);
+                    for (let i = 0; i < 12; i++) {
+                        const { h, m } = pickClockTime(seenTimes);
+                        const mStr = m < 10 ? '0' + m : m;
+                        currentAnswers.push(h + ':' + mStr);
+                        const div = document.createElement('div');
+                        div.className = 'flex flex-col items-center';
+                        div.style.cssText = 'gap:4px;padding:4px 2px;';
+                        div.innerHTML = '<span style="font-size:11px;font-weight:700;color:#222;">' + h + ':' + mStr + '</span>' +
+                            makeClockSVG(h, m, false, 75);
+                        container.appendChild(div);
+                    }
+                } else if (mode === 'digital') {
+                    // 2-column grid, 12 tasks – Swedish time phrase → two LCD digital frames (Fm/Em)
+                    applyAdaptiveGrid(container, 2);
+                    for (let i = 0; i < 12; i++) {
+                        const { h, m } = pickClockTime(seenTimes);
+                        const mStr = m < 10 ? '0' + m : m;
+                        const hStr = h < 10 ? '0' + h : String(h);
+                        const pmH = (h % 12) + 12;
+                        const pmHStr = String(pmH);
+                        currentAnswers.push(hStr + ':' + mStr + ' (fm) / ' + pmHStr + ':' + mStr + ' (em)');
+                        const swedish = timeToSwedish(h, m);
+                        const label = swedish.charAt(0).toUpperCase() + swedish.slice(1);
+                        const div = document.createElement('div');
+                        div.className = 'flex flex-col';
+                        div.style.cssText = 'padding:12px 14px;border:1px solid #e5e7eb;border-radius:10px;min-height:120px;justify-content:space-between;';
+                        div.innerHTML =
+                            '<span style="font-size:12px;font-style:italic;color:#333;line-height:1.4;">' + label + '</span>' +
+                            '<div style="display:flex;gap:14px;justify-content:center;margin-top:32px;">' +
+                            '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;">' +
+                            '<span style="font-size:8.5px;font-weight:700;color:#555;">Fm</span>' +
+                            '<div style="display:inline-flex;align-items:center;gap:4px;background:#f5f5f5;border-radius:6px;padding:6px 10px;font-family:\'Courier New\',monospace;font-size:1.1rem;font-weight:700;color:#333;border:1.5px solid #ccc;letter-spacing:2px;">' +
+                            '<span style="min-width:22px;text-align:center;">&nbsp;&nbsp;</span>' +
+                            '<span style="color:#555;">:</span>' +
+                            '<span style="min-width:22px;text-align:center;">&nbsp;&nbsp;</span></div></div>' +
+                            '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;">' +
+                            '<span style="font-size:8.5px;font-weight:700;color:#555;">Em</span>' +
+                            '<div style="display:inline-flex;align-items:center;gap:4px;background:#f5f5f5;border-radius:6px;padding:6px 10px;font-family:\'Courier New\',monospace;font-size:1.1rem;font-weight:700;color:#333;border:1.5px solid #ccc;letter-spacing:2px;">' +
+                            '<span style="min-width:22px;text-align:center;">&nbsp;&nbsp;</span>' +
+                            '<span style="color:#555;">:</span>' +
+                            '<span style="min-width:22px;text-align:center;">&nbsp;&nbsp;</span></div></div>' +
+                            '</div>';
+                        container.appendChild(div);
+                    }
+                } else if (mode === 'interval') {
+                    // 2-column grid, 8 tasks – two analog clocks, student calculates elapsed time
+                    applyAdaptiveGrid(container, 2);
+                    const safeMins = allowedMins.length > 0 ? allowedMins : [0, 15, 30, 45];
+                    for (let i = 0; i < 8; i++) {
+                        let h1, m1, h2, m2, t1, t2, attempts2 = 0;
+                        do {
+                            h1 = Math.floor(Math.random() * 12) + 1;
+                            m1 = safeMins[Math.floor(Math.random() * safeMins.length)];
+                            h2 = Math.floor(Math.random() * 12) + 1;
+                            m2 = safeMins[Math.floor(Math.random() * safeMins.length)];
+                            t1 = h1 * 60 + m1; t2 = h2 * 60 + m2;
+                            attempts2++;
+                        } while ((t2 <= t1 || t2 - t1 > 180) && attempts2 < 300);
+                        // Fallback: if loop couldn't find a valid pair, force a known-good pair
+                        if (t2 <= t1 || t2 - t1 > 180) { h1 = 2; m1 = 0; h2 = 3; m2 = 30; t1 = 120; t2 = 210; }
+                        const elapsed = t2 - t1;
+                        const elH = Math.floor(elapsed / 60);
+                        const elM = elapsed % 60;
+                        let elStr;
+                        if (elH > 0 && elM > 0) { elStr = elH + ' tim ' + elM + ' min'; }
+                        else if (elH > 0) { elStr = elH + ' tim'; }
+                        else { elStr = elM + ' min'; }
+                        currentAnswers.push(elStr);
+                        const m1Str = m1 < 10 ? '0' + m1 : m1;
+                        const m2Str = m2 < 10 ? '0' + m2 : m2;
+                        const div = document.createElement('div');
+                        div.className = 'flex flex-col';
+                        div.style.cssText = 'gap:6px;padding:8px;border:1px solid #e5e7eb;border-radius:10px;min-height:160px;justify-content:space-between;';
+                        div.innerHTML =
+                            '<div style="display:flex;align-items:center;gap:6px;justify-content:center;">' +
+                            '<div style="display:flex;flex-direction:column;align-items:center;gap:2px;">' +
+                            '<span style="font-size:8.5px;font-weight:700;color:#555;">Klocka A</span>' +
+                            makeClockSVG(h1, m1, true, 62) + '</div>' +
+                            '<span style="font-size:1.4rem;color:#bbb;margin-top:-8px;">→</span>' +
+                            '<div style="display:flex;flex-direction:column;align-items:center;gap:2px;">' +
+                            '<span style="font-size:8.5px;font-weight:700;color:#555;">Klocka B</span>' +
+                            makeClockSVG(h2, m2, true, 62) + '</div></div>' +
+                            '<div style="display:flex;align-items:center;gap:4px;font-size:8.5px;margin-top:auto;padding-top:18px;">' +
+                            '<span style="color:#444;white-space:nowrap;font-weight:600;">Hur lång tid?</span>' +
+                            '<div style="flex:1;border-bottom:1.5px solid #999;"></div></div>';
+                        container.appendChild(div);
+                    }
+                }
+            } else if (currentArea === 'bråk') {
+                const fracTaskType = document.getElementById('frac-task-type')?.value || 'visual';
+
+                // Helper: render inline fraction as SVG
+                function fracSVG(num, den, fontSize) {
+                    const fs = fontSize || 14;
+                    const w = Math.max(fs * 1.6, 30);
+                    const h = fs * 2.8;
+                    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="vertical-align:middle;display:inline-block;">` +
+                        `<text x="${w/2}" y="${fs}" text-anchor="middle" font-size="${fs}" font-family="Inter,sans-serif" font-weight="700">${num}</text>` +
+                        `<line x1="2" y1="${h/2}" x2="${w-2}" y2="${h/2}" stroke="#333" stroke-width="1.5"/>` +
+                        `<text x="${w/2}" y="${h-2}" text-anchor="middle" font-size="${fs}" font-family="Inter,sans-serif" font-weight="700">${den}</text>` +
+                        `</svg>`;
+                }
+
+                // Helper: answer box
+                function ansBox(w) {
+                    const bw = w || 60;
+                    return `<svg width="${bw}" height="32" viewBox="0 0 ${bw} 32" style="vertical-align:middle;display:inline-block;"><rect x="1" y="1" width="${bw-2}" height="30" rx="4" fill="white" stroke="#555" stroke-width="1.5"/></svg>`;
+                }
+
+                // Helper: GCD
+                function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+                // Helper: get checked denominators (falls back to all if none checked)
+                function getCheckedDenominators() {
+                    const all = [2, 3, 4, 5, 6, 8, 10, 12];
+                    const checked = all.filter(d => {
+                        const cb = document.getElementById('frac-den-' + d);
+                        return cb ? cb.checked : true;
+                    });
+                    return checked.length > 0 ? checked : all;
+                }
+
+                if (fracTaskType === 'visual') {
+                    // ── VISUAL RECOGNITION (original circles/rectangles) ──
+                    const style = document.getElementById('frac-style')?.value || 'circle';
+                    applyAdaptiveGrid(container, 3);
+                    const seenBråk = new Set();
+                    for (let i = 0; i < 15; i++) {
+                        let den, num, dedupAttempts = 0;
+                        const allowedDens = getCheckedDenominators();
+                        do {
+                            den = allowedDens[Math.floor(Math.random() * allowedDens.length)];
+                            num = Math.floor(Math.random() * (den - 1)) + 1;
+                            dedupAttempts++;
+                        } while (seenBråk.has(`${num}/${den}`) && dedupAttempts < 100);
+                        seenBråk.add(`${num}/${den}`);
+                        currentAnswers.push(`${num}/${den}`);
+                        const div = document.createElement('div');
+                        div.className = "flex flex-col items-center gap-2 p-3 border border-gray-50 rounded-xl";
+                        let svg = style === 'circle' ? createFractionCircle(den, num, 75) : createFractionRect(den, num, 120);
+                        div.innerHTML = `<span class="self-start text-[8px] font-bold text-gray-200">#${i+1}</span>${svg}<div class="text-[10px] italic text-gray-400 mt-1">Svar: _______</div>`;
+                        container.appendChild(div);
+                    }
+
+                } else if (fracTaskType === 'addsub') {
+                    // ── ADDITION / SUBTRACTION (same denominator) ──
+                    container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;';
+                    const dens = getCheckedDenominators();
+                    for (let i = 0; i < 12; i++) {
+                        const isAdd = Math.random() < 0.5;
+                        const den = dens[Math.floor(Math.random() * dens.length)];
+                        let a, b;
+                        if (isAdd) {
+                            a = Math.floor(Math.random() * (den - 1)) + 1;
+                            b = Math.floor(Math.random() * (den - a)) + 1;
+                        } else {
+                            b = Math.floor(Math.random() * (den - 1)) + 1;
+                            a = Math.floor(Math.random() * (den - b)) + 1 + b;
+                        }
+                        const resNum = isAdd ? a + b : a - b;
+                        const g = gcd(resNum, den);
+                        const simplNum = resNum / g, simplDen = den / g;
+                        const answerStr = simplDen === 1 ? `${simplNum}` : `${simplNum}/${simplDen}`;
+                        currentAnswers.push(answerStr);
+                        const op = isAdd ? '+' : '−';
+                        const div = document.createElement('div');
+                        div.style.cssText = 'display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;min-height:56px;';
+                        div.innerHTML =
+                            `<span style="font-size:10px;font-weight:700;color:#bbb;min-width:18px;">${i+1}.</span>` +
+                            fracSVG(a, den, 15) +
+                            `<span style="font-size:16px;font-weight:700;margin:0 2px;">${op}</span>` +
+                            fracSVG(b, den, 15) +
+                            `<span style="font-size:16px;font-weight:700;margin:0 2px;">=</span>` +
+                            ansBox(64);
+                        container.appendChild(div);
+                    }
+
+                } else if (fracTaskType === 'fracpct') {
+                    // ── FRACTION TO PERCENTAGE ──
+                    container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;';
+                    const pairs = [
+                        {num:1,den:2,pct:50}, {num:1,den:4,pct:25}, {num:3,den:4,pct:75},
+                        {num:1,den:5,pct:20}, {num:2,den:5,pct:40}, {num:3,den:5,pct:60},
+                        {num:4,den:5,pct:80}, {num:1,den:10,pct:10}, {num:3,den:10,pct:30},
+                        {num:7,den:10,pct:70}, {num:1,den:8,pct:12.5}, {num:3,den:8,pct:37.5},
+                        {num:5,den:8,pct:62.5}, {num:1,den:20,pct:5}, {num:1,den:25,pct:4}
+                    ];
+                    const shuffled = [...pairs];
+                    for (let s = shuffled.length - 1; s > 0; s--) {
+                        const j = Math.floor(Math.random() * (s + 1));
+                        [shuffled[s], shuffled[j]] = [shuffled[j], shuffled[s]];
+                    }
+                    shuffled.splice(12);
+                    shuffled.forEach((p, i) => {
+                        const pctStr = Number.isInteger(p.pct) ? `${p.pct}%` : `${p.pct}%`;
+                        currentAnswers.push(pctStr);
+                        const div = document.createElement('div');
+                        div.style.cssText = 'display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;min-height:56px;';
+                        div.innerHTML =
+                            `<span style="font-size:10px;font-weight:700;color:#bbb;min-width:18px;">${i+1}.</span>` +
+                            fracSVG(p.num, p.den, 15) +
+                            `<span style="font-size:16px;font-weight:700;margin:0 6px;">=</span>` +
+                            ansBox(68) +
+                            `<span style="font-size:14px;font-weight:700;margin-left:2px;">%</span>`;
+                        container.appendChild(div);
+                    });
+
+                } else if (fracTaskType === 'compare') {
+                    // ── COMPARING FRACTIONS ──
+                    container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;';
+                    const denList = getCheckedDenominators();
+                    const allDens = [2, 3, 4, 5, 6, 8, 10, 12];
+                    for (let i = 0; i < 10; i++) {
+                        const den1 = denList[Math.floor(Math.random() * denList.length)];
+                        const pool2 = (denList.length > 1 ? denList : allDens).filter(d => d !== den1);
+                        const den2 = pool2[Math.floor(Math.random() * pool2.length)];
+                        const num1 = Math.floor(Math.random() * (den1 - 1)) + 1;
+                        const num2 = Math.floor(Math.random() * (den2 - 1)) + 1;
+                        const val1 = num1 / den1, val2 = num2 / den2;
+                        const ans = val1 > val2 ? '>' : val1 < val2 ? '<' : '=';
+                        currentAnswers.push(ans);
+                        const div = document.createElement('div');
+                        div.style.cssText = 'display:flex;align-items:center;gap:6px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;min-height:56px;';
+                        div.innerHTML =
+                            `<span style="font-size:10px;font-weight:700;color:#bbb;min-width:18px;">${i+1}.</span>` +
+                            fracSVG(num1, den1, 15) +
+                            ansBox(44) +
+                            fracSVG(num2, den2, 15);
+                        container.appendChild(div);
+                    }
+
+                } else if (fracTaskType === 'mixed') {
+                    // ── BRÅKFORM & BLANDAD FORM ──
+                    container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:18px 24px;';
+                    const dens2 = [2, 3, 4, 5, 6, 8, 10];
+                    for (let i = 0; i < 10; i++) {
+                        const isToImproper = i % 2 === 0;
+                        const den = dens2[Math.floor(Math.random() * dens2.length)];
+                        const whole = Math.floor(Math.random() * 4) + 1;
+                        const part = Math.floor(Math.random() * (den - 1)) + 1;
+                        const improperNum = whole * den + part;
+                        const div = document.createElement('div');
+                        div.style.cssText = 'display:flex;align-items:center;gap:8px;padding:14px 16px;border:1px solid #e5e7eb;border-radius:10px;min-height:80px;';
+                        if (isToImproper) {
+                            // Blandad form → Bråkform: show "2 1/3 = ?"
+                            currentAnswers.push(`${improperNum}/${den}`);
+                            div.innerHTML =
+                                `<span style="font-size:10px;font-weight:700;color:#bbb;min-width:18px;">${i+1}.</span>` +
+                                `<span style="font-size:17px;font-weight:700;">${whole}</span>` +
+                                fracSVG(part, den, 15) +
+                                `<span style="font-size:17px;font-weight:700;margin:0 4px;">=</span>` +
+                                ansBox(72) +
+                                `<span style="font-size:11px;color:#5b80a5;font-weight:700;margin-left:6px;">(Bråkform)</span>`;
+                        } else {
+                            // Bråkform → Blandad form: show "7/3 = ?"
+                            const w2 = Math.floor(improperNum / den);
+                            const r2 = improperNum % den;
+                            const ansStr = r2 === 0 ? `${w2}` : `${w2} ${r2}/${den}`;
+                            currentAnswers.push(ansStr);
+                            div.innerHTML =
+                                `<span style="font-size:10px;font-weight:700;color:#bbb;min-width:18px;">${i+1}.</span>` +
+                                fracSVG(improperNum, den, 15) +
+                                `<span style="font-size:17px;font-weight:700;margin:0 4px;">=</span>` +
+                                ansBox(72) +
+                                `<span style="font-size:11px;color:#4f7c75;font-weight:700;margin-left:6px;">(Blandad form)</span>`;
+                        }
+                        container.appendChild(div);
+                    }
+
+                } else if (fracTaskType === 'simplify') {
+                    // ── SIMPLIFY & EXPAND ──
+                    container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:16px 20px;';
+                    const factors = [2, 3, 4, 5, 6];
+                    const baseNumers = [1, 2, 3, 4, 5, 6];
+                    const baseDens = [2, 3, 4, 5, 6, 7, 8, 10];
+                    for (let i = 0; i < 12; i++) {
+                        const isSimplify = i % 2 === 0;
+                        const div = document.createElement('div');
+                        div.style.cssText = 'display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;min-height:72px;';
+                        if (isSimplify) {
+                            // Förkorta: give expanded fraction, student simplifies by factor
+                            const factor = factors[Math.floor(Math.random() * factors.length)];
+                            const sNum = baseNumers[Math.floor(Math.random() * baseNumers.length)];
+                            const validDens = baseDens.filter(d => d > sNum);
+                            const sDen = validDens[Math.floor(Math.random() * validDens.length)] || (sNum + 2);
+                            const bigNum = sNum * factor, bigDen = sDen * factor;
+                            currentAnswers.push(`${sNum}/${sDen}`);
+                            div.innerHTML =
+                                `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">` +
+                                `<span style="font-size:10px;font-weight:700;color:#bbb;min-width:18px;">${i+1}.</span>` +
+                                `<span style="font-size:11px;font-weight:700;color:#5b80a5;background:#f0f4f9;padding:2px 7px;border-radius:6px;">Förkorta med ${factor}</span>` +
+                                `</div>` +
+                                `<div style="display:flex;align-items:center;gap:8px;">` +
+                                fracSVG(bigNum, bigDen, 15) +
+                                `<span style="font-size:16px;font-weight:700;margin:0 4px;">=</span>` +
+                                ansBox(60) +
+                                `</div>`;
+                        } else {
+                            // Förläng: give simple fraction, student expands by factor
+                            const factor = factors[Math.floor(Math.random() * factors.length)];
+                            const sNum = baseNumers[Math.floor(Math.random() * baseNumers.length)];
+                            const validDens2 = baseDens.filter(d => d > sNum);
+                            const sDen = validDens2[Math.floor(Math.random() * validDens2.length)] || (sNum + 2);
+                            const bigNum = sNum * factor, bigDen = sDen * factor;
+                            currentAnswers.push(`${bigNum}/${bigDen}`);
+                            div.innerHTML =
+                                `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">` +
+                                `<span style="font-size:10px;font-weight:700;color:#bbb;min-width:18px;">${i+1}.</span>` +
+                                `<span style="font-size:11px;font-weight:700;color:#4f7c75;background:#f0f7f4;padding:2px 7px;border-radius:6px;">Förläng med ${factor}</span>` +
+                                `</div>` +
+                                `<div style="display:flex;align-items:center;gap:8px;">` +
+                                fracSVG(sNum, sDen, 15) +
+                                `<span style="font-size:16px;font-weight:700;margin:0 4px;">=</span>` +
+                                ansBox(60) +
+                                `</div>`;
+                        }
+                        container.appendChild(div);
+                    }
+
+                } else if (fracTaskType === 'triple') {
+                    // ── TRIPLE CONNECTION (Fraction / Decimal / Percentage) ──
+                    const allTriples = [
+                        {f:'1/2', den:2, d:'0,5', p:'50%'}, {f:'1/4', den:4, d:'0,25', p:'25%'},
+                        {f:'3/4', den:4, d:'0,75', p:'75%'}, {f:'1/5', den:5, d:'0,2', p:'20%'},
+                        {f:'2/5', den:5, d:'0,4', p:'40%'}, {f:'3/5', den:5, d:'0,6', p:'60%'},
+                        {f:'4/5', den:5, d:'0,8', p:'80%'}, {f:'1/10', den:10, d:'0,1', p:'10%'},
+                        {f:'3/10', den:10, d:'0,3', p:'30%'}, {f:'7/10', den:10, d:'0,7', p:'70%'},
+                        {f:'1/8', den:8, d:'0,125', p:'12,5%'}, {f:'3/8', den:8, d:'0,375', p:'37,5%'},
+                        {f:'1/3', den:3, d:'0,333...', p:'33,3%'}, {f:'2/3', den:3, d:'0,667...', p:'66,7%'}
+                    ];
+                    const checkedDens = getCheckedDenominators();
+                    const filteredTriples = allTriples.filter(t => checkedDens.includes(t.den));
+                    const triplePool = filteredTriples.length > 0 ? [...filteredTriples] : [...allTriples];
+                    for (let s = triplePool.length - 1; s > 0; s--) {
+                        const j = Math.floor(Math.random() * (s + 1));
+                        [triplePool[s], triplePool[j]] = [triplePool[j], triplePool[s]];
+                    }
+                    const rows = triplePool.slice(0, 12);
+
+                    // Build a table
+                    const tableDiv = document.createElement('div');
+                    tableDiv.style.cssText = 'width:100%;margin:0 auto;';
+
+                    // Header
+                    let tableHTML = `<table style="width:100%;border-collapse:collapse;font-family:'Inter',sans-serif;">` +
+                        `<thead><tr style="background:#f4f3ef;">` +
+                        `<th style="padding:12px 10px;text-align:center;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;border:2px solid #d6d4d0;width:8%;">#</th>` +
+                        `<th style="padding:12px 10px;text-align:center;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;border:2px solid #d6d4d0;width:30%;">Bråkform</th>` +
+                        `<th style="padding:12px 10px;text-align:center;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;border:2px solid #d6d4d0;width:31%;">Decimaltal</th>` +
+                        `<th style="padding:12px 10px;text-align:center;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;border:2px solid #d6d4d0;width:31%;">Procent</th>` +
+                        `</tr></thead><tbody>`;
+
+                    const giveOptions = ['frac', 'dec', 'pct'];
+                    rows.forEach((row, i) => {
+                        const given = giveOptions[i % 3];
+                        const cellStyle = 'padding:20px 10px;text-align:center;border:2px solid #d6d4d0;font-size:16px;';
+                        const blankCell = `<td style="${cellStyle}"><div style="border-bottom:2px solid #999;width:85%;margin:0 auto;height:28px;"></div></td>`;
+                        let fracCell, decCell, pctCell;
+
+                        if (given === 'frac') {
+                            fracCell = `<td style="${cellStyle};font-weight:700;">${row.f}</td>`;
+                            decCell = blankCell; pctCell = blankCell;
+                            currentAnswers.push(`${row.d} | ${row.p}`);
+                        } else if (given === 'dec') {
+                            decCell = `<td style="${cellStyle};font-weight:700;">${row.d}</td>`;
+                            fracCell = blankCell; pctCell = blankCell;
+                            currentAnswers.push(`${row.f} | ${row.p}`);
+                        } else {
+                            pctCell = `<td style="${cellStyle};font-weight:700;">${row.p}</td>`;
+                            fracCell = blankCell; decCell = blankCell;
+                            currentAnswers.push(`${row.f} | ${row.d}`);
+                        }
+                        tableHTML += `<tr style="background:${i % 2 === 0 ? 'white' : '#fafaf9'};">` +
+                            `<td style="${cellStyle};font-weight:700;color:#bbb;">${i+1}</td>` +
+                            fracCell + decCell + pctCell + `</tr>`;
+                    });
+                    tableHTML += `</tbody></table>`;
+                    tableDiv.innerHTML = tableHTML;
+                    container.style.cssText = 'display:block;';
+                    container.appendChild(tableDiv);
+                }
+            } else if (currentArea === 'tallinjer') {
+                applyAdaptiveFlex(container, "justify-content:space-between;padding-top:4px;padding-bottom:4px;");
+
+                const NL_MODES = [
+                    { rangeMin: 0,  rangeMax: 500, step: 25,  decimal: false },
+                    { rangeMin: 0,  rangeMax: 100, step: 10,  decimal: false },
+                    { rangeMin: -5, rangeMax: 5,   step: 1,   decimal: false },
+                    { rangeMin: 0,  rangeMax: 1,   step: 0.1, decimal: true  }
+                ];
+                const nlRangeSel = document.getElementById('nl-range')?.value ?? 'mix';
+
+                function generateNumberLineTask(taskIndex) {
+                    let modeIndex;
+                    if (nlRangeSel === 'mix') {
+                        modeIndex = Math.floor(Math.random() * NL_MODES.length);
+                    } else {
+                        modeIndex = parseInt(nlRangeSel, 10);
+                    }
+                    const mode = NL_MODES[modeIndex];
+                    const { rangeMin, rangeMax, step, decimal } = mode;
+                    const totalSteps = Math.round((rangeMax - rangeMin) / step);
+                    // Use 6–8 steps so there are always ≥5 interior tick positions
+                    const windowSteps = Math.floor(Math.random() * 3) + 6; // 6, 7, or 8
+                    const maxStart = Math.max(0, totalSteps - windowSteps);
+                    const startStep = Math.floor(Math.random() * (maxStart + 1));
+                    const windowStart = rangeMin + startStep * step;
+                    const tickCount = windowSteps + 1; // 7, 8, or 9 ticks
+
+                    // Pick 5 unique sorted interior tick indices (strictly between first and last)
+                    // interiorCount is always 5–7 given windowSteps 6–8, so 5 unique values
+                    // are guaranteed to be found within the attempt limit.
+                    const usedIndices = new Set();
+                    const interiorCount = tickCount - 2; // indices 1 … tickCount-2
+                    let attempts = 0;
+                    while (usedIndices.size < 5 && attempts < 1000) {
+                        usedIndices.add(Math.floor(Math.random() * interiorCount) + 1);
+                        attempts++;
+                    }
+                    // Safety: fill remaining slots sequentially if (against all odds) we fell short
+                    for (let fi = 1; usedIndices.size < 5; fi++) {
+                        usedIndices.add(fi);
+                    }
+                    const pointIndices = [...usedIndices].sort((a, b) => a - b);
+
+                    // Record answers (no letter prefix — students fill in the value)
+                    pointIndices.forEach(idx => {
+                        const v = windowStart + idx * step;
+                        const val = decimal ? parseFloat(v.toFixed(1)) : Math.round(v);
+                        currentAnswers.push(String(val));
+                    });
+
+                    // SVG layout constants
+                    const W = 760, H = 160;
+                    const LX = 40, RX = W - 40;
+                    const lineLen = RX - LX;
+                    const LINE_Y = 40;
+                    const TICK_H = 9;
+                    const GUIDE_FONT = 18;
+                    const LABEL_Y = LINE_Y + TICK_H + GUIDE_FONT + 2; // numeric labels below ticks
+                    const BOX_W = 68, BOX_H = 34;
+                    const LABEL_TO_BOX_SPACING = 24;
+                    const BOX_Y = LABEL_Y + LABEL_TO_BOX_SPACING;
+
+                    // Tick x-positions
+                    const tickXs = [];
+                    for (let t = 0; t < tickCount; t++) {
+                        tickXs.push(LX + (t / (tickCount - 1)) * lineLen);
+                    }
+
+                    // Box centre x-positions (evenly spread, with margins so no box is clipped)
+                    const BOX_MARGIN = BOX_W / 2 + 8;
+                    const boxCentres = [0, 1, 2, 3, 4].map(p => BOX_MARGIN + (p / 4) * (W - 2 * BOX_MARGIN));
+
+                    let s = '';
+
+                    // ── Number line (with arrowheads) ──
+                    s += `<line x1="${LX}" y1="${LINE_Y}" x2="${RX}" y2="${LINE_Y}" stroke="#111" stroke-width="1.8"/>`;
+                    s += `<polygon points="${LX-1},${LINE_Y} ${LX+8},${LINE_Y-4} ${LX+8},${LINE_Y+4}" fill="#111"/>`;
+                    s += `<polygon points="${RX+1},${LINE_Y} ${RX-8},${LINE_Y-4} ${RX-8},${LINE_Y+4}" fill="#111"/>`;
+
+                    // ── Tick marks – only show numeric label for first and last tick ──
+                    for (let t = 0; t < tickCount; t++) {
+                        const tx = tickXs[t];
+                        const v = windowStart + t * step;
+                        const label = decimal ? parseFloat(v.toFixed(1)) : Math.round(v);
+                        s += `<line x1="${tx}" y1="${LINE_Y - TICK_H}" x2="${tx}" y2="${LINE_Y + TICK_H}" stroke="#111" stroke-width="1.5"/>`;
+                        if (t === 0 || t === tickCount - 1) {
+                            s += `<text x="${tx}" y="${LABEL_Y}" text-anchor="middle" font-size="${GUIDE_FONT}" font-weight="700" fill="#111" font-family="Inter,sans-serif">${label}</text>`;
+                        }
+                    }
+
+                    // ── Dashed arrows from boxes up to tick marks (drawn before boxes) ──
+                    for (let p = 0; p < 5; p++) {
+                        const bx = boxCentres[p];
+                        const tx = tickXs[pointIndices[p]];
+                        const arrowEndY = LINE_Y + TICK_H + 2;
+                        // Dashed line from top-centre of box to just below the tick
+                        s += `<line x1="${bx}" y1="${BOX_Y}" x2="${tx}" y2="${arrowEndY}" stroke="#aaa" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+                        // Arrowhead pointing at the tick
+                        const dx = tx - bx, dy = arrowEndY - BOX_Y;
+                        const len = Math.sqrt(dx * dx + dy * dy) || 1;
+                        const ux = dx / len, uy = dy / len;
+                        const ax1 = tx - ux * 7 + uy * 3.5, ay1 = arrowEndY - uy * 7 - ux * 3.5;
+                        const ax2 = tx - ux * 7 - uy * 3.5, ay2 = arrowEndY - uy * 7 + ux * 3.5;
+                        s += `<polygon points="${tx},${arrowEndY} ${ax1},${ay1} ${ax2},${ay2}" fill="#aaa"/>`;
+                    }
+
+                    // ── Green dots at each point (no letter labels) ──
+                    for (let p = 0; p < 5; p++) {
+                        const tx = tickXs[pointIndices[p]];
+                        s += `<circle cx="${tx}" cy="${LINE_Y}" r="4.5" fill="#4f7c75" stroke="white" stroke-width="1.5"/>`;
+                    }
+
+                    // ── Large empty answer boxes (no letter labels) ──
+                    for (let p = 0; p < 5; p++) {
+                        const bx = boxCentres[p] - BOX_W / 2;
+                        s += `<rect x="${bx}" y="${BOX_Y}" width="${BOX_W}" height="${BOX_H}" rx="5" fill="white" stroke="#555" stroke-width="1.5"/>`;
+                    }
+
+                    return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">${s}</svg>`;
+                }
+
+                for (let i = 0; i < 6; i++) {
+                    const div = document.createElement('div');
+                    div.style.cssText = "width:100%;flex:none;display:flex;flex-direction:column;";
+                    div.innerHTML =
+                        `<div style="font-size:8px;font-weight:700;color:#bbb;margin-bottom:2px;font-family:'Inter',sans-serif;letter-spacing:0.08em;">UPPGIFT ${i + 1}</div>` +
+                        generateNumberLineTask(i);
+                    container.appendChild(div);
+                }
+            } else if (currentArea === 'volym') {
+                const volymCat = document.getElementById('volym-category')?.value || 'omvandling';
+
+                if (volymCat === 'omvandling') {
+                    // ── VOLYMOMVANDLING ─────────────────────────────────────────
+                    // Unit factors in ml: l=1000, dl=100, cl=10, ml=1
+                    const VOL_FACTORS = { l: 1000, dl: 100, cl: 10, ml: 1 };
+                    const VOL_ORDER   = ['l', 'dl', 'cl', 'ml'];
+
+                    const selectedVol = VOL_ORDER.filter(u => {
+                        const el = document.getElementById('vunit-' + u);
+                        return el && el.checked;
+                    });
+                    if (selectedVol.length < 2) {
+                        container.className = "flex items-center justify-center";
+                        container.style.cssText = "";
+                        container.innerHTML = '<p class="text-gray-400 italic text-xl mt-16 text-center">Välj minst 2 enheter ovan.</p>';
+                        return;
+                    }
+
+                    applyAdaptiveGrid(container, 2);
+                    const seenVolym = new Set();
+                    const count = 18;
+
+                    for (let i = 0; i < count; i++) {
+                        let fromUnit, toUnit, amount, answerNum, dedupAttempts = 0;
+                        do {
+                            const idx1 = Math.floor(Math.random() * selectedVol.length);
+                            let idx2;
+                            do { idx2 = Math.floor(Math.random() * selectedVol.length); } while (idx2 === idx1);
+                            fromUnit = selectedVol[idx1];
+                            toUnit   = selectedVol[idx2];
+
+                            const fromFactor = VOL_FACTORS[fromUnit];
+                            const toFactor   = VOL_FACTORS[toUnit];
+
+                            if (fromFactor > toFactor) {
+                                const choices = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 0.25, 0.75, 1.25];
+                                amount = choices[Math.floor(Math.random() * choices.length)];
+                                answerNum = amount * (fromFactor / toFactor);
+                            } else {
+                                const conv = toFactor / fromFactor;
+                                const k = Math.floor(Math.random() * Math.min(20, 15)) + 1;
+                                amount = k * conv;
+                                answerNum = k;
+                            }
+                            dedupAttempts++;
+                        } while (seenVolym.has(`${amount}${fromUnit}>${toUnit}`) && dedupAttempts < 100);
+                        seenVolym.add(`${amount}${fromUnit}>${toUnit}`);
+
+                        const fmtNum = n => Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
+                        currentAnswers.push(`${fmtNum(answerNum)} ${toUnit}`);
+
+                        const div = document.createElement('div');
+                        div.style.cssText = "display:flex;align-items:center;width:100%;";
+                        div.innerHTML =
+                            `<span style="font-size:9px;font-weight:700;color:#d1d5db;width:18px;flex-shrink:0;line-height:1;">${i+1}</span>` +
+                            `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;white-space:nowrap;">${fmtNum(amount)}&nbsp;${fromUnit}&nbsp;=</span>` +
+                            `<span style="border-bottom:1.5px solid #222;width:80px;flex-shrink:0;margin-left:8px;display:inline-block;"></span>` +
+                            `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;margin-left:6px;flex-shrink:0;">${toUnit}</span>`;
+                        container.appendChild(div);
+                    }
+
+                } else {
+                    // ── BERÄKNA VOLYM (3D) ──────────────────────────────────────
+                    const useRatblock  = document.getElementById('vshape-ratblock')?.checked ?? true;
+                    const useCylinder = document.getElementById('vshape-cylinder')?.checked ?? false;
+                    const shapes = [];
+                    if (useRatblock)  shapes.push('ratblock');
+                    if (useCylinder)  shapes.push('cylinder');
+                    if (shapes.length === 0) shapes.push('ratblock');
+
+                    applyAdaptiveGrid(container, 2);
+                    const seenVolym3D = new Set();
+
+                    for (let i = 0; i < 6; i++) {
+                        const shape = shapes[i % shapes.length];
+                        let result, dedupAttempts = 0;
+                        do {
+                            result = shape === 'ratblock' ? drawRatblock() : drawCylinder();
+                            dedupAttempts++;
+                        } while (seenVolym3D.has(result.key) && dedupAttempts < 100);
+                        seenVolym3D.add(result.key);
+                        currentAnswers.push(result.answer);
+
+                        const div = document.createElement('div');
+                        div.style.cssText = "display:flex;flex-direction:column;align-items:center;padding:12px 8px 12px 8px;border:1px solid #f0f0f0;border-radius:12px;";
+                        div.innerHTML = `
+                            <span style="align-self:flex-start;font-size:8px;font-weight:700;color:#d1d5db;text-transform:uppercase;margin-bottom:6px;">#${i+1}</span>
+                            <div style="flex:1;width:100%;display:flex;justify-content:center;align-items:center;min-height:0;overflow:hidden;">
+                                ${result.svg}
+                            </div>
+                            <p style="font-size:0.82rem;font-weight:600;color:#6b7280;text-align:center;margin-top:6px;margin-bottom:2px;">Beräkna volymen.</p>
+                            <p style="font-size:0.82rem;margin-top:2px;">Svar: _________________</p>`;
+                        container.appendChild(div);
+                    }
+                }
+            } else if (currentArea === 'skala') {
+                const SK_UNIT_FACTORS = { mil: 10000000, km: 1000000, m: 1000, dm: 100, cm: 10, mm: 1 };
+                const SK_UNIT_ORDER = ['mil', 'km', 'm', 'dm', 'cm', 'mm'];
+                const category = document.getElementById('skala-category')?.value || 'langdomvandling';
+
+                if (category === 'langdomvandling') {
+                    const selectedUnits = SK_UNIT_ORDER.filter(u => {
+                        const el = document.getElementById('unit-' + u);
+                        return el && el.checked;
+                    });
+                    if (selectedUnits.length < 2) {
+                        container.className = "flex items-center justify-center";
+                        container.style.cssText = "";
+                        container.innerHTML = '<p class="text-gray-400 italic text-xl mt-16 text-center">Välj minst 2 enheter ovan.</p>';
+                        return;
+                    }
+                    const mode = document.getElementById('lengd-mode')?.value || 'enkel';
+                    const direction = document.getElementById('lengd-direction')?.value || 'storre';
+                    const count = 18;
+                    container.className = "";
+                    container.style.cssText = "display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:20px 50px;";
+
+                    const tasks = [];
+                    const seenSkala = new Set();
+                    let safetyLimit = count * 100;
+                    while (tasks.length < count && safetyLimit-- > 0) {
+                        if (mode === 'enkel') {
+                            let fromUnit, toUnit, amount, answer;
+                            let found = false;
+                            for (let attempt = 0; attempt < 100; attempt++) {
+                                const idx1 = Math.floor(Math.random() * selectedUnits.length);
+                                let idx2;
+                                do { idx2 = Math.floor(Math.random() * selectedUnits.length); } while (idx2 === idx1);
+                                const u1 = selectedUnits[idx1], u2 = selectedUnits[idx2];
+
+                                if (direction === 'storre') {
+                                    fromUnit = SK_UNIT_FACTORS[u1] > SK_UNIT_FACTORS[u2] ? u1 : u2;
+                                    toUnit   = SK_UNIT_FACTORS[u1] > SK_UNIT_FACTORS[u2] ? u2 : u1;
+                                } else if (direction === 'mindre') {
+                                    fromUnit = SK_UNIT_FACTORS[u1] < SK_UNIT_FACTORS[u2] ? u1 : u2;
+                                    toUnit   = SK_UNIT_FACTORS[u1] < SK_UNIT_FACTORS[u2] ? u2 : u1;
+                                } else {
+                                    fromUnit = u1; toUnit = u2;
+                                }
+
+                                const convFactor = SK_UNIT_FACTORS[fromUnit] / SK_UNIT_FACTORS[toUnit];
+                                if (convFactor >= 1) {
+                                    amount = Math.floor(Math.random() * 15) + 2;
+                                    answer = amount * convFactor;
+                                } else {
+                                    const divisor = Math.round(SK_UNIT_FACTORS[toUnit] / SK_UNIT_FACTORS[fromUnit]);
+                                    if (divisor > 100000) continue;
+                                    const k = Math.floor(Math.random() * 9) + 1;
+                                    amount = k * divisor;
+                                    answer = k;
+                                }
+                                if (Number.isInteger(answer) && answer > 0) { found = true; break; }
+                            }
+                            if (!found) {
+                                fromUnit = selectedUnits[0];
+                                toUnit = selectedUnits[1];
+                                const cf = SK_UNIT_FACTORS[fromUnit] / SK_UNIT_FACTORS[toUnit];
+                                amount = cf >= 1 ? 5 : 5 * Math.round(1 / cf);
+                                answer = cf >= 1 ? 5 * cf : 5;
+                            }
+                            const skalaKey = `${amount}${fromUnit}>${toUnit}`;
+                            if (seenSkala.has(skalaKey)) continue;
+                            seenSkala.add(skalaKey);
+                            const taskNum = tasks.length + 1;
+                            tasks.push({
+                                answer: `${answer} ${toUnit}`,
+                                html: `<span style="font-size:9px;font-weight:700;color:#d1d5db;width:18px;flex-shrink:0;line-height:1;">${taskNum}</span>` +
+                                      `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;white-space:nowrap;">${amount}&nbsp;${fromUnit}&nbsp;=</span>` +
+                                      `<span style="border-bottom:1px solid black;width:90px;flex-shrink:0;display:inline-block;"></span>` +
+                                      `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;">${toUnit}</span>`
+                            });
+                        } else {
+                            // Blandade enheter
+                            const idx1 = Math.floor(Math.random() * selectedUnits.length);
+                            let idx2;
+                            do { idx2 = Math.floor(Math.random() * selectedUnits.length); } while (idx2 === idx1);
+                            const addU1 = selectedUnits[idx1], addU2 = selectedUnits[idx2];
+                            const targetUnit = SK_UNIT_FACTORS[addU1] < SK_UNIT_FACTORS[addU2] ? addU1 : addU2;
+                            const a1 = Math.floor(Math.random() * 9) + 1;
+                            const a2 = Math.floor(Math.random() * 9) + 1;
+                            const ansVal = a1 * (SK_UNIT_FACTORS[addU1] / SK_UNIT_FACTORS[targetUnit]) +
+                                           a2 * (SK_UNIT_FACTORS[addU2] / SK_UNIT_FACTORS[targetUnit]);
+                            const taskNum = tasks.length + 1;
+                            tasks.push({
+                                answer: `${ansVal} ${targetUnit}`,
+                                html: `<span style="font-size:9px;font-weight:700;color:#d1d5db;width:18px;flex-shrink:0;line-height:1;">${taskNum}</span>` +
+                                      `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;white-space:nowrap;">${a1}&nbsp;${addU1}&nbsp;+&nbsp;${a2}&nbsp;${addU2}&nbsp;=</span>` +
+                                      `<span style="border-bottom:1px solid black;width:90px;flex-shrink:0;display:inline-block;"></span>` +
+                                      `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;">${targetUnit}</span>`
+                            });
+                        }
+                    }
+
+                    tasks.forEach(task => {
+                        currentAnswers.push(task.answer);
+                        const div = document.createElement('div');
+                        div.style.cssText = "display:flex;align-items:center;gap:10px;width:100%;";
+                        div.innerHTML = task.html;
+                        container.appendChild(div);
+                    });
+
+                } else {
+                    // Skala sub-category — single column, exactly 8 tasks
+                    const skalaMode = document.getElementById('skala-mode')?.value || 'forminskning';
+                    const skalaScaleSetting = document.getElementById('skala-scale')?.value || 'blanda';
+                    const includeReverse = document.getElementById('skala-reverse')?.checked || false;
+
+                    // Scale pools for mixing
+                    const FORMINSKNING_SCALES = ['1:2', '1:5', '1:10', '1:20', '1:50', '1:100'];
+                    const FORSTORING_SCALES   = ['2:1', '5:1', '10:1', '20:1', '50:1', '100:1'];
+
+                    // Unit helpers for varied mm/cm/dm generation
+                    const SKALA_UNITS = ['mm', 'cm', 'dm'];
+                    const SKALA_UNIT_TO_MM = { mm: 1, cm: 10, dm: 100 };
+                    function skalaPickDisplayUnit(mm) {
+                        if (Number.isInteger(mm / 100) && mm >= 100) return { val: mm / 100, unit: 'dm' };
+                        if (Number.isInteger(mm / 10)  && mm >= 10)  return { val: mm / 10,  unit: 'cm' };
+                        return { val: mm, unit: 'mm' };
+                    }
+
+                    // Single-column layout — full page width, evenly distributed
+                    container.className = "";
+                    container.style.cssText = "display:flex;flex-direction:column;justify-content:space-between;width:100%;padding-left:4px;padding-right:4px;";
+
+                    const count = 8; // exactly 8 tasks per page
+                    const seenSkalaKeys = new Set();
+                    let generated = 0;
+                    let safetyLimit = count * 25;
+
+                    while (generated < count && safetyLimit-- > 0) {
+                        // Pick scale for this task
+                        let taskScale;
+                        if (skalaScaleSetting === 'blanda') {
+                            const pool = skalaMode === 'forminskning' ? FORMINSKNING_SCALES : FORSTORING_SCALES;
+                            taskScale = pool[Math.floor(Math.random() * pool.length)];
+                        } else {
+                            taskScale = skalaScaleSetting;
+                        }
+                        const [scaleNum, scaleDen] = taskScale.split(':').map(Number);
+
+                        const isReverse = includeReverse && Math.random() < 0.35;
+                        let problemText, answer, dedupKey;
+
+                        if (skalaMode === 'forminskning') {
+                            // scale 1:b → drawing = real / b
+                            const scaleFactor = scaleDen / scaleNum; // b
+                            if (!isReverse) {
+                                // Pick drawing unit and value k, derive real measurement
+                                const drawingUnit = SKALA_UNITS[Math.floor(Math.random() * SKALA_UNITS.length)];
+                                const k = Math.floor(Math.random() * 8) + 1;
+                                const drawingMm = k * SKALA_UNIT_TO_MM[drawingUnit];
+                                const realMm = drawingMm * scaleFactor;
+                                const { val: realDisplay, unit: realUnit } = skalaPickDisplayUnit(realMm);
+                                if (realDisplay > 999) continue;
+                                dedupKey = `f:${taskScale}:${drawingUnit}${k}`;
+                                if (seenSkalaKeys.has(dedupKey)) continue;
+                                answer = `${k} ${drawingUnit}`;
+                                problemText = `En sträcka är ${realDisplay}\u00a0${realUnit} i verkligheten. Hur lång är den på ritningen i skala ${taskScale}?`;
+                            } else {
+                                // Drawing length → real length (reverse)
+                                // drawingMm × integer scaleFactor always yields a whole number — no modulo guard needed
+                                const drawingUnit = SKALA_UNITS[Math.floor(Math.random() * SKALA_UNITS.length)];
+                                const drawingLength = Math.floor(Math.random() * 8) + 1;
+                                const drawingMm = drawingLength * SKALA_UNIT_TO_MM[drawingUnit];
+                                const realMm = drawingMm * scaleFactor;
+                                const { val: realDisplay, unit: realUnit } = skalaPickDisplayUnit(realMm);
+                                if (realDisplay > 999) continue;
+                                dedupKey = `fr:${taskScale}:${drawingUnit}${drawingLength}`;
+                                if (seenSkalaKeys.has(dedupKey)) continue;
+                                answer = `${realDisplay} ${realUnit}`;
+                                problemText = `På ritningen (skala\u00a0${taskScale}) är en sträcka ${drawingLength}\u00a0${drawingUnit}. Hur lång är den i verkligheten?`;
+                            }
+                        } else {
+                            // Förstoring: scale a:1 → drawing = real * a
+                            const scaleFactor = scaleNum; // a
+                            if (!isReverse) {
+                                // Pick real unit (limit large units for big scales to keep numbers sane)
+                                const realUnitPool = scaleFactor >= 50 ? ['mm'] : scaleFactor >= 20 ? ['mm', 'cm'] : SKALA_UNITS;
+                                const realUnit = realUnitPool[Math.floor(Math.random() * realUnitPool.length)];
+                                const realLength = Math.floor(Math.random() * 6) + 1;
+                                const realMm = realLength * SKALA_UNIT_TO_MM[realUnit];
+                                const drawingMm = realMm * scaleFactor;
+                                const { val: drawingDisplay, unit: drawingUnit } = skalaPickDisplayUnit(drawingMm);
+                                if (drawingDisplay > 999) continue;
+                                dedupKey = `e:${taskScale}:${realUnit}${realLength}`;
+                                if (seenSkalaKeys.has(dedupKey)) continue;
+                                answer = `${drawingDisplay} ${drawingUnit}`;
+                                problemText = `En detalj är ${realLength}\u00a0${realUnit} i verkligheten. Hur lång är den på bilden i skala ${taskScale}?`;
+                            } else {
+                                // Drawing length → real length (reverse)
+                                const drawingUnitPool = scaleFactor >= 50 ? ['cm', 'dm'] : scaleFactor >= 10 ? ['mm', 'cm'] : SKALA_UNITS;
+                                const drawingUnit = drawingUnitPool[Math.floor(Math.random() * drawingUnitPool.length)];
+                                const k = Math.floor(Math.random() * 6) + 1;
+                                const drawingMm = k * SKALA_UNIT_TO_MM[drawingUnit];
+                                if (drawingMm % scaleFactor !== 0) continue; // skip non-integer real lengths
+                                const realMm = drawingMm / scaleFactor;
+                                const { val: realDisplay, unit: realUnit } = skalaPickDisplayUnit(realMm);
+                                dedupKey = `er:${taskScale}:${drawingUnit}${k}`;
+                                if (seenSkalaKeys.has(dedupKey)) continue;
+                                answer = `${realDisplay} ${realUnit}`;
+                                problemText = `På bilden (skala\u00a0${taskScale}) är en detalj ${k}\u00a0${drawingUnit}. Hur lång är den i verkligheten?`;
+                            }
+                        }
+
+                        seenSkalaKeys.add(dedupKey);
+                        currentAnswers.push(answer);
+                        const taskNum = generated + 1;
+                        const div = document.createElement('div');
+                        div.style.cssText = "width:100%;border-bottom:1px solid #e5e7eb;padding-bottom:4px;";
+                        div.innerHTML =
+                            `<div style="display:flex;align-items:flex-start;gap:12px;">` +
+                                `<span style="font-size:0.75rem;font-weight:900;color:#9ca3af;flex-shrink:0;min-width:22px;padding-top:3px;">${taskNum}.</span>` +
+                                `<div style="flex:1;min-width:0;">` +
+                                    `<p style="font-family:'Crimson Pro',serif;font-size:1.1rem;font-weight:700;line-height:1.6;margin:0 0 6px 0;">${problemText}</p>` +
+                                    `<div style="display:flex;align-items:center;gap:8px;margin-top:6px;margin-bottom:4px;">` +
+                                        `<span style="font-size:0.85rem;font-weight:700;color:#374151;white-space:nowrap;">Svar:</span>` +
+                                        `<div style="border-bottom:2px solid #111;flex:1;max-width:260px;height:18px;"></div>` +
+                                    `</div>` +
+                                    `<div style="margin-top:5px;">` +
+                                        `<span style="font-size:0.7rem;font-weight:600;color:#9ca3af;display:block;margin-bottom:3px;">Beräkningar:</span>` +
+                                        `<div style="border:1px solid #d1d5db;border-radius:6px;height:62px;width:100%;"></div>` +
+                                    `</div>` +
+                                `</div>` +
+                            `</div>`;
+                        container.appendChild(div);
+                        generated++;
+                    }
+                }
+            } else if (currentArea === 'geometri_objekt') {
+                const geoCat = document.getElementById('geo-category')?.value ?? 'vinklar';
+                if (geoCat === 'vinklar') {
+                    applyAdaptiveGrid(container, 3);
+                    const angleCount = Math.floor(Math.random() * 4) + 6;
+                    const seenVinklar = new Set();
+                    for (let i = 0; i < angleCount; i++) {
+                        let angle, dedupAttempts = 0;
+                        do {
+                            angle = Math.floor(Math.random() * 161) + 10;
+                            dedupAttempts++;
+                        } while (seenVinklar.has(angle) && dedupAttempts < 100);
+                        seenVinklar.add(angle);
+                        currentAnswers.push(`${angle}°`);
+                        const div = document.createElement('div');
+                        div.className = "max-w-full h-auto flex flex-col items-center gap-4";
+                        div.innerHTML = `<span class="self-start text-xs font-bold text-gray-200">#${i+1}</span>${drawAngleSVG(angle)}<p class="text-base text-center mt-1">Mät vinkeln med din gradskiva.</p><p class="text-base mt-1">Svar: _______°</p>`;
+                        container.appendChild(div);
+                    }
+                } else {
+                    const selectedShapes = [];
+                    if (document.getElementById('geo-kvadrat')?.checked) selectedShapes.push('kvadrat');
+                    if (document.getElementById('geo-rektangel')?.checked) selectedShapes.push('rektangel');
+                    if (document.getElementById('geo-triangel')?.checked) selectedShapes.push('triangel');
+                    if (document.getElementById('geo-cirkel')?.checked) selectedShapes.push('cirkel');
+                    if (selectedShapes.length === 0) selectedShapes.push('kvadrat');
+                    applyAdaptiveGrid(container, 2);
+                    const seenGeoShapes = new Set();
+                    for (let i = 0; i < 6; i++) {
+                        const shape = selectedShapes[i % selectedShapes.length];
+                        const div = document.createElement('div');
+                        div.className = "max-w-full h-auto flex flex-col items-center gap-4";
+                        if (geoCat === 'omkrets') {
+                            let result, dedupAttempts = 0;
+                            do { result = drawShapeOmkrets(shape); dedupAttempts++; }
+                            while (seenGeoShapes.has(`${shape}:${result.answer}`) && dedupAttempts < 100);
+                            seenGeoShapes.add(`${shape}:${result.answer}`);
+                            currentAnswers.push(result.answer);
+                            div.innerHTML = `<span class="self-start text-xs font-bold text-gray-200">#${i+1}</span>${result.svg}<p class="text-base text-center mt-1">Räkna ut figurens omkrets.</p><p class="text-base mt-1">Svar: _________________</p>`;
+                        } else {
+                            let result, dedupAttempts = 0;
+                            do { result = drawShapeArea(shape); dedupAttempts++; }
+                            while (seenGeoShapes.has(`${shape}:${result.answer}`) && dedupAttempts < 100);
+                            seenGeoShapes.add(`${shape}:${result.answer}`);
+                            currentAnswers.push(result.answer);
+                            div.innerHTML = `<span class="self-start text-xs font-bold text-gray-200">#${i+1}</span>${result.svg}<p class="text-base text-center mt-1">Räkna ut figurens area.</p><p class="text-base mt-1">Svar: _________________</p>`;
+                        }
+                        container.appendChild(div);
+                    }
+                }
+            } else if (currentArea === 'koordinater') {
+                const systemType = document.getElementById('koord-system')?.value || 'first_quadrant';
+                const taskType = document.getElementById('koord-task')?.value || 'satt_ut';
+                const LETTERS = 'ABCDEFGH';
+
+                container.className = '';
+                container.style.cssText = 'display:flex;flex-direction:column;height:100%;min-height:0;gap:20px;';
+
+                function genKoordPoints(sysType) {
+                    const isFirst = sysType === 'first_quadrant';
+                    const count = Math.floor(Math.random() * 4) + 5; // 5–8
+                    const seen = new Set();
+                    const pts = [];
+                    let attempts = 0;
+                    while (pts.length < count && attempts < 300) {
+                        attempts++;
+                        const x = isFirst ? (Math.floor(Math.random() * 9) + 1) : (Math.floor(Math.random() * 19) - 9);
+                        const y = isFirst ? (Math.floor(Math.random() * 9) + 1) : (Math.floor(Math.random() * 19) - 9);
+                        const key = `${x},${y}`;
+                        if (!seen.has(key)) {
+                            seen.add(key);
+                            pts.push({ x, y, label: LETTERS[pts.length] });
+                        }
+                    }
+                    return pts;
+                }
+
+                for (let t = 0; t < 2; t++) {
+                    const points = genKoordPoints(systemType);
+                    const taskDiv = document.createElement('div');
+                    taskDiv.style.cssText = 'display:flex;align-items:flex-start;flex:1;min-height:0;gap:24px;border:1px solid #f0f0f0;border-radius:14px;padding:14px 18px;';
+
+                    const svgStr = buildKoordSVG(systemType, points, taskType);
+
+                    let rightHTML = '';
+                    if (taskType === 'satt_ut') {
+                        points.forEach(p => currentAnswers.push(`${p.label}: (${p.x}, ${p.y})`));
+                        rightHTML = `
+                            <p style="font-size:0.78rem;font-weight:700;color:#4a4b50;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">Uppgift ${t + 1} — Sätt ut punkterna i koordinatsystemet</p>
+                            <div style="display:flex;flex-direction:column;gap:7px;">
+                                ${points.map(p => `<div style="font-size:1rem;font-weight:600;font-family:'Crimson Pro',serif;">${p.label}:&ensp;(${p.x},&thinsp;${p.y})</div>`).join('')}
+                            </div>`;
+                    } else {
+                        points.forEach(p => currentAnswers.push(`${p.label}: (${p.x}, ${p.y})`));
+                        rightHTML = `
+                            <p style="font-size:0.78rem;font-weight:700;color:#4a4b50;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">Uppgift ${t + 1} — Läs av koordinaterna för varje punkt</p>
+                            <div style="display:flex;flex-direction:column;gap:9px;">
+                                ${points.map(p => `<div style="font-size:1rem;font-weight:600;font-family:'Crimson Pro',serif;">${p.label}:&ensp;(<span style="display:inline-block;width:32px;border-bottom:1.5px solid #333;">&nbsp;</span>,&ensp;<span style="display:inline-block;width:32px;border-bottom:1.5px solid #333;">&nbsp;</span>)</div>`).join('')}
+                            </div>`;
+                    }
+
+                    taskDiv.innerHTML = `
+                        <div style="flex-shrink:0;">${svgStr}</div>
+                        <div style="flex:1;display:flex;flex-direction:column;">${rightHTML}</div>`;
+                    container.appendChild(taskDiv);
+                }
+            }
+        }
+
+        function updateVolymSettings() {
+            const cat = document.getElementById('volym-category')?.value || 'omvandling';
+            const sub = document.getElementById('volym-sub-settings');
+            if (!sub) return;
+            const titleEl = document.getElementById('paper-title');
+            const settingsTitle = document.getElementById('settings-title');
+
+            if (cat === 'omvandling') {
+                if (titleEl) titleEl.innerText = 'Volym: Volymomvandling';
+                if (settingsTitle) settingsTitle.textContent = 'Inställningar: Volymomvandling';
+                sub.innerHTML = `
+                    <div>
+                        <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Enheter (välj minst 2)</label>
+                        <div class="space-y-1">
+                            ${['l','dl','cl','ml'].map(u => `
+                            <div class="flex items-center gap-3 p-2 bg-soft-bg rounded-xl">
+                                <input type="checkbox" id="vunit-${u}" ${['l','dl','ml'].includes(u) ? 'checked' : ''} onchange="generateWorksheet()" style="width:20px;height:20px;cursor:pointer;"/>
+                                <label for="vunit-${u}" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">${u}</label>
+                            </div>`).join('')}
+                        </div>
+                    </div>`;
+            } else {
+                if (titleEl) titleEl.innerText = 'Volym: Beräkna Volym';
+                if (settingsTitle) settingsTitle.textContent = 'Inställningar: Beräkna Volym';
+                sub.innerHTML = `
+                    <div>
+                        <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">3D-figurer</label>
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-3 p-2 bg-soft-bg rounded-xl">
+                                <input type="checkbox" id="vshape-ratblock" checked onchange="generateWorksheet()" style="width:20px;height:20px;cursor:pointer;"/>
+                                <label for="vshape-ratblock" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Rätblock</label>
+                            </div>
+                            <div class="flex items-center gap-3 p-2 bg-soft-bg rounded-xl">
+                                <input type="checkbox" id="vshape-cylinder" onchange="generateWorksheet()" style="width:20px;height:20px;cursor:pointer;"/>
+                                <label for="vshape-cylinder" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Cylinder</label>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        function drawRatblock() {
+            const l = Math.floor(Math.random() * 8) + 2;  // length 2–9 cm
+            const w = Math.floor(Math.random() * 6) + 2;  // width  2–7 cm
+            const h = Math.floor(Math.random() * 6) + 2;  // height 2–7 cm
+            const vol = l * w * h;
+            const answer = `${vol} cm³`;
+            const key = `${l}x${w}x${h}`;
+
+            // Scale: pixels per cm for each axis
+            const scX = 11, scY = 11, skX = 6, skY = 3.5;
+            const fw = l * scX;          // front face width
+            const fh = h * scY;          // front face height
+            const dx = w * skX;          // depth x-offset (going back-right)
+            const dy = w * skY;          // depth y-offset (going back-up)
+
+            // Safe padding around entire drawing for labels
+            const PAD_LEFT = 30, PAD_TOP = 30, PAD_RIGHT = 60, PAD_BOT = 28;
+
+            // Front-bottom-left is our origin inside the padded canvas
+            const ox = PAD_LEFT, oy = PAD_TOP + dy + fh;  // offset so top-back corner is at PAD_TOP
+
+            const totalW = PAD_LEFT + fw + dx + PAD_RIGHT;
+            const totalH = PAD_TOP  + dy + fh + PAD_BOT;
+
+            const pt = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
+
+            // Front face corners
+            const f_bl = pt(ox,      oy);
+            const f_br = pt(ox+fw,   oy);
+            const f_tr = pt(ox+fw,   oy-fh);
+            const f_tl = pt(ox,      oy-fh);
+            // Back face corners (depth offset)
+            const b_bl = pt(ox+dx,      oy-dy);
+            const b_br = pt(ox+fw+dx,   oy-dy);
+            const b_tr = pt(ox+fw+dx,   oy-fh-dy);
+            const b_tl = pt(ox+dx,      oy-fh-dy);
+
+            // Label anchor points — all safely inside PAD zones
+            const lblLenX = ox + fw/2,       lblLenY = oy + 20;           // below front bottom
+            const lblWidX = ox+fw+dx/2+6,    lblWidY = oy - dy/2 + 5;    // right of right face mid
+            const lblHeiX = ox - 8,          lblHeiY = oy - fh/2;        // left of front face mid
+
+            const svg = `<svg width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" preserveAspectRatio="xMidYMid meet" style="max-width:240px;max-height:210px;display:block;">
+              <!-- dashed back edges -->
+              <line x1="${(ox+dx).toFixed(1)}" y1="${(oy-dy).toFixed(1)}"    x2="${(ox+fw+dx).toFixed(1)}" y2="${(oy-dy).toFixed(1)}"    stroke="#aaa" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <line x1="${(ox+dx).toFixed(1)}" y1="${(oy-fh-dy).toFixed(1)}" x2="${(ox+fw+dx).toFixed(1)}" y2="${(oy-fh-dy).toFixed(1)}" stroke="#aaa" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <line x1="${(ox+dx).toFixed(1)}" y1="${(oy-dy).toFixed(1)}"    x2="${(ox+dx).toFixed(1)}"    y2="${(oy-fh-dy).toFixed(1)}" stroke="#aaa" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <!-- top face -->
+              <polygon points="${f_tl} ${f_tr} ${b_tr} ${b_tl}" fill="#eef2f7" stroke="black" stroke-width="1.8" stroke-linejoin="round"/>
+              <!-- right face -->
+              <polygon points="${f_br} ${b_br} ${b_tr} ${f_tr}" fill="#dde4ed" stroke="black" stroke-width="1.8" stroke-linejoin="round"/>
+              <!-- front face -->
+              <polygon points="${f_bl} ${f_br} ${f_tr} ${f_tl}" fill="white" stroke="black" stroke-width="1.8" stroke-linejoin="round"/>
+              <!-- labels -->
+              <text x="${lblLenX.toFixed(1)}" y="${lblLenY.toFixed(1)}" text-anchor="middle" dominant-baseline="hanging" font-size="12" font-family="Inter,sans-serif" font-weight="600" fill="#333">${l} cm</text>
+              <text x="${lblWidX.toFixed(1)}" y="${lblWidY.toFixed(1)}" text-anchor="start"  dominant-baseline="middle"  font-size="12" font-family="Inter,sans-serif" font-weight="600" fill="#333">${w} cm</text>
+              <text x="${lblHeiX.toFixed(1)}" y="${lblHeiY.toFixed(1)}" text-anchor="middle" dominant-baseline="middle"  font-size="12" font-family="Inter,sans-serif" font-weight="600" fill="#333" transform="rotate(-90,${lblHeiX.toFixed(1)},${lblHeiY.toFixed(1)})">${h} cm</text>
+            </svg>`;
+
+            return { svg, answer, key };
+        }
+
+        function drawCylinder() {
+            const r = Math.floor(Math.random() * 4) + 2;  // radius 2–5 cm
+            const h = Math.floor(Math.random() * 7) + 3;  // height 3–9 cm
+            const vol = (Math.PI * r * r * h).toFixed(1);
+            const answer = `${vol} cm³`;
+            const key = `cyl${r}x${h}`;
+
+            // Ellipse visual radii (fixed, not scaled to r — just the drawn shape)
+            const ew = 56, eh = 18;          // ellipse full-width and height in px
+            const cylH = Math.min(h * 11, 110); // visual height, capped so it fits
+            const PAD = 20, LBL_RIGHT = 55;  // padding and right label zone
+
+            const cx = PAD + ew / 2;
+            const topY = PAD + eh / 2;
+            const botY = topY + cylH;
+            const totalW = PAD + ew + LBL_RIGHT;
+            const totalH = botY + eh / 2 + PAD;
+
+            const svg = `<svg width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" preserveAspectRatio="xMidYMid meet" style="max-width:210px;max-height:200px;display:block;">
+              <!-- bottom ellipse -->
+              <ellipse cx="${cx}" cy="${botY}" rx="${ew/2}" ry="${eh/2}" fill="#dde4ed" stroke="black" stroke-width="1.8"/>
+              <!-- body -->
+              <rect x="${cx - ew/2}" y="${topY}" width="${ew}" height="${cylH}" fill="white" stroke="none"/>
+              <line x1="${cx - ew/2}" y1="${topY}" x2="${cx - ew/2}" y2="${botY}" stroke="black" stroke-width="1.8"/>
+              <line x1="${cx + ew/2}" y1="${topY}" x2="${cx + ew/2}" y2="${botY}" stroke="black" stroke-width="1.8"/>
+              <!-- top ellipse -->
+              <ellipse cx="${cx}" cy="${topY}" rx="${ew/2}" ry="${eh/2}" fill="#eef2f7" stroke="black" stroke-width="1.8"/>
+              <!-- radius line -->
+              <line x1="${cx}" y1="${topY}" x2="${cx + ew/2}" y2="${topY}" stroke="black" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <!-- labels -->
+              <text x="${cx + ew/2 + 8}" y="${topY - 4}" text-anchor="start" dominant-baseline="auto" font-size="12" font-family="Inter,sans-serif" font-weight="600" fill="#333">r = ${r} cm</text>
+              <text x="${cx + ew/2 + 8}" y="${(topY + botY)/2 + 4}" text-anchor="start" dominant-baseline="middle" font-size="12" font-family="Inter,sans-serif" font-weight="600" fill="#333">h = ${h} cm</text>
+            </svg>`;
+
+            return { svg, answer, key };
+        }
+
+        function updateBråkSettings() {
+            const taskType = document.getElementById('frac-task-type')?.value || 'visual';
+            const title = document.getElementById('paper-title');
+            const settingsTitle = document.getElementById('settings-title');
+            const subSettings = document.getElementById('frac-sub-settings');
+
+            const names = {
+                visual:   'Bråk & Procent: Skriv bråket',
+                addsub:   'Bråk & Procent: Addition och subtraktion',
+                fracpct:  'Bråk & Procent: Bråk till procent',
+                compare:  'Bråk & Procent: Jämföra bråk',
+                mixed:    'Bråk & Procent: Bråkform och Blandad form',
+                simplify: 'Bråk & Procent: Förkorta och förlänga',
+                triple:   'Bråk & Procent: Trippelkopplingen'
+            };
+            if (title) title.innerText = names[taskType] || 'Bråk & Procent';
+            if (settingsTitle) settingsTitle.textContent = 'Inställningar: ' + (names[taskType] || 'Bråk & Procent');
+
+            if (subSettings) {
+                let subHTML = '';
+                if (taskType === 'visual') {
+                    subHTML += `
+                        <div>
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Figur</label>
+                            <select id="frac-style" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                                <option value="circle">Cirkel</option>
+                                <option value="rect">Rektangel</option>
+                            </select>
+                        </div>`;
+                }
+                if (['visual', 'addsub', 'compare', 'triple'].includes(taskType)) {
+                    subHTML += `
+                        <div style="margin-top:12px;">
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:8px;">Val av nämnare</label>
+                            <div class="space-y-2">
+                                ${[2,3,4,5,6,8,10,12].map(d => `
+                                <div class="flex items-center gap-3 p-2 bg-soft-bg rounded-xl">
+                                    <input type="checkbox" id="frac-den-${d}" checked onchange="generateWorksheet()" style="width:20px;height:20px;cursor:pointer;" />
+                                    <label for="frac-den-${d}" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Nämnare ${d}</label>
+                                </div>`).join('')}
+                            </div>
+                        </div>`;
+                }
+                subSettings.innerHTML = subHTML;
+            }
+        }
+
+        function updateDecimaltalSettings() {
+            const sub = document.getElementById('dec-sub')?.value || 'addition';
+            const title = document.getElementById('paper-title');
+            const settingsTitle = document.getElementById('settings-title');
+            const precisionLabel = document.getElementById('dec-precision-label');
+            const precisionEl = document.getElementById('dec-precision');
+            if (!precisionEl) return;
+
+            const names = {
+                addition: 'Decimaltal: Addition',
+                subtraktion: 'Decimaltal: Subtraktion',
+                brakform: 'Decimaltal: Bråkform',
+                avrundning: 'Decimaltal: Avrundning'
+            };
+            if (title) title.innerText = names[sub] || 'Decimaltal';
+            if (settingsTitle) settingsTitle.textContent = 'Inställningar: ' + (names[sub] || 'Decimaltal');
+
+            if (sub === 'brakform') {
+                if (precisionLabel) precisionLabel.textContent = 'Nämnare';
+                precisionEl.innerHTML = `
+                    <option value="10">10</option>
+                    <option value="100">100</option>
+                    <option value="1000">1000</option>
+                    <option value="0">Blandat (10, 100, 1000)</option>`;
+            } else if (sub === 'avrundning') {
+                if (precisionLabel) precisionLabel.textContent = 'Avrunda till';
+                precisionEl.innerHTML = `
+                    <option value="heltal">Heltal</option>
+                    <option value="1">Tiondelar</option>
+                    <option value="2">Hundradelar</option>
+                    <option value="0">Blandat</option>`;
+            } else {
+                if (precisionLabel) precisionLabel.textContent = 'Precision';
+                precisionEl.innerHTML = `
+                    <option value="1">Tiondelar</option>
+                    <option value="2">Hundradelar</option>
+                    <option value="3">Tusendelar</option>
+                    <option value="0">Blandat</option>`;
+            }
+        }
+
+        function updateGeometriSettings() {
+            const cat = document.getElementById('geo-category')?.value ?? 'vinklar';
+            const title = document.getElementById('paper-title');
+            if (title) {
+                const names = { vinklar: 'Vinklar', omkrets: 'Omkrets', area: 'Area' };
+                title.innerText = 'Geometri: ' + (names[cat] || cat);
+            }
+            const shapesWrapper = document.getElementById('geo-shapes-wrapper');
+            if (shapesWrapper) {
+                shapesWrapper.style.display = (cat === 'vinklar') ? 'none' : 'block';
+            }
+        }
+
+        function drawAngleSVG(angle) {
+            const cx = 75, cy = 85, len = 70, arcR = 20;
+            const rad = (angle * Math.PI) / 180;
+            const x1 = cx + len, y1 = cy;
+            const x2 = +(cx + len * Math.cos(rad)).toFixed(1);
+            const y2 = +(cy - len * Math.sin(rad)).toFixed(1);
+            const arcX1 = cx + arcR, arcY1 = cy;
+            const arcX2 = +(cx + arcR * Math.cos(rad)).toFixed(1);
+            const arcY2 = +(cy - arcR * Math.sin(rad)).toFixed(1);
+            return `<svg width="150" height="100" viewBox="0 0 150 100" preserveAspectRatio="xMidYMid meet" style="max-width:250px;max-height:250px;"><line x1="${cx}" y1="${cy}" x2="${x1}" y2="${y1}" stroke="black" stroke-width="2" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="black" stroke-width="2" stroke-linecap="round"/><path d="M ${arcX1} ${arcY1} A ${arcR} ${arcR} 0 0 0 ${arcX2} ${arcY2}" fill="none" stroke="black" stroke-width="1.5"/></svg>`;
+        }
+
+        function drawShapeOmkrets(shape) {
+            let svg, answer;
+            if (shape === 'kvadrat') {
+                const s = Math.floor(Math.random() * 8) + 3;
+                answer = `${4 * s} cm`;
+                // viewBox: 160×155, shape: x=25 y=22 w=100 h=100. Labels clear all edges by ≥12px.
+                svg = `<svg width="160" height="155" viewBox="0 0 160 155" preserveAspectRatio="xMidYMid meet" style="max-width:260px;max-height:260px;">
+                  <rect x="25" y="22" width="100" height="100" fill="none" stroke="black" stroke-width="2"/>
+                  <text x="75" y="14" text-anchor="middle" font-size="12" font-family="Inter,sans-serif">${s} cm</text>
+                  <text x="75" y="140" text-anchor="middle" font-size="12" font-family="Inter,sans-serif">${s} cm</text>
+                  <text x="14" y="72" text-anchor="middle" font-size="12" font-family="Inter,sans-serif" transform="rotate(-90,14,72)">${s} cm</text>
+                  <text x="141" y="72" text-anchor="middle" font-size="12" font-family="Inter,sans-serif" transform="rotate(90,141,72)">${s} cm</text>
+                </svg>`;
+            } else if (shape === 'rektangel') {
+                const w = Math.floor(Math.random() * 7) + 4;
+                const h = Math.floor(Math.random() * 5) + 2;
+                answer = `${2 * (w + h)} cm`;
+                // viewBox: 170×120, shape: x=22 y=20 w=126 h=72
+                svg = `<svg width="170" height="120" viewBox="0 0 170 120" preserveAspectRatio="xMidYMid meet" style="max-width:260px;max-height:260px;">
+                  <rect x="22" y="20" width="126" height="72" fill="none" stroke="black" stroke-width="2"/>
+                  <text x="85" y="13" text-anchor="middle" font-size="12" font-family="Inter,sans-serif">${w} cm</text>
+                  <text x="85" y="109" text-anchor="middle" font-size="12" font-family="Inter,sans-serif">${w} cm</text>
+                  <text x="13" y="56" text-anchor="middle" font-size="12" font-family="Inter,sans-serif" transform="rotate(-90,13,56)">${h} cm</text>
+                  <text x="157" y="56" text-anchor="middle" font-size="12" font-family="Inter,sans-serif" transform="rotate(90,157,56)">${h} cm</text>
+                </svg>`;
+            } else if (shape === 'triangel') {
+                const a = Math.floor(Math.random() * 7) + 4;
+                const b = Math.floor(Math.random() * 7) + 4;
+                const c = Math.floor(Math.random() * 7) + 4;
+                answer = `${a + b + c} cm`;
+                // viewBox: 160×140. Triangle: apex(80,16), bl(14,108), br(146,108). Labels well inside.
+                svg = `<svg width="160" height="140" viewBox="0 0 160 140" preserveAspectRatio="xMidYMid meet" style="max-width:260px;max-height:260px;">
+                  <polygon points="80,16 14,108 146,108" fill="none" stroke="black" stroke-width="2"/>
+                  <text x="80" y="126" text-anchor="middle" font-size="12" font-family="Inter,sans-serif">${a} cm</text>
+                  <text x="38" y="68" text-anchor="middle" font-size="12" font-family="Inter,sans-serif">${b} cm</text>
+                  <text x="122" y="68" text-anchor="middle" font-size="12" font-family="Inter,sans-serif">${c} cm</text>
+                </svg>`;
+            } else {
+                const r = Math.floor(Math.random() * 5) + 3;
+                const circ = (2 * Math.PI * r).toFixed(1);
+                answer = `${circ} cm`;
+                // viewBox: 160×140. Circle cx=80 cy=68 r=52. Radius line + label well inside.
+                svg = `<svg width="160" height="140" viewBox="0 0 160 140" preserveAspectRatio="xMidYMid meet" style="max-width:260px;max-height:260px;">
+                  <circle cx="80" cy="68" r="52" fill="none" stroke="black" stroke-width="2"/>
+                  <line x1="80" y1="68" x2="132" y2="68" stroke="black" stroke-width="2"/>
+                  <text x="106" y="60" text-anchor="middle" font-size="12" font-family="Inter,sans-serif">r = ${r} cm</text>
+                </svg>`;
+            }
+            return { svg, answer };
+        }
+
+        function drawShapeArea(shape) {
+            let svg, answer;
+            if (shape === 'kvadrat') {
+                const s = Math.floor(Math.random() * 8) + 3;
+                answer = `${s * s} cm²`;
+                svg = `<svg width="160" height="155" viewBox="0 0 160 155" preserveAspectRatio="xMidYMid meet" style="max-width:260px;max-height:260px;">
+                  <rect x="25" y="22" width="100" height="100" fill="none" stroke="black" stroke-width="2"/>
+                  <text x="75" y="14" text-anchor="middle" font-size="12" font-family="Inter,sans-serif">${s} cm</text>
+                  <text x="14" y="72" text-anchor="middle" font-size="12" font-family="Inter,sans-serif" transform="rotate(-90,14,72)">${s} cm</text>
+                </svg>`;
+            } else if (shape === 'rektangel') {
+                const w = Math.floor(Math.random() * 7) + 4;
+                const h = Math.floor(Math.random() * 5) + 2;
+                answer = `${w * h} cm²`;
+                svg = `<svg width="170" height="120" viewBox="0 0 170 120" preserveAspectRatio="xMidYMid meet" style="max-width:260px;max-height:260px;">
+                  <rect x="22" y="20" width="126" height="72" fill="none" stroke="black" stroke-width="2"/>
+                  <text x="85" y="13" text-anchor="middle" font-size="12" font-family="Inter,sans-serif">${w} cm</text>
+                  <text x="13" y="56" text-anchor="middle" font-size="12" font-family="Inter,sans-serif" transform="rotate(-90,13,56)">${h} cm</text>
+                </svg>`;
+            } else if (shape === 'triangel') {
+                const b = Math.floor(Math.random() * 8) + 4;
+                const h = Math.floor(Math.random() * 6) + 3;
+                const areaVal = 0.5 * b * h;
+                answer = `${Number.isInteger(areaVal) ? areaVal : areaVal.toFixed(1)} cm²`;
+                // viewBox: 170×145. Triangle: apex(85,16), bl(14,112), br(156,112). Height dashed line from apex down.
+                svg = `<svg width="170" height="145" viewBox="0 0 170 145" preserveAspectRatio="xMidYMid meet" style="max-width:260px;max-height:260px;">
+                  <polygon points="85,16 14,112 156,112" fill="none" stroke="black" stroke-width="2"/>
+                  <line x1="85" y1="16" x2="85" y2="112" stroke="black" stroke-width="1.5" stroke-dasharray="5,3"/>
+                  <text x="85" y="132" text-anchor="middle" font-size="12" font-family="Inter,sans-serif">b = ${b} cm</text>
+                  <text x="98" y="62" text-anchor="start" font-size="12" font-family="Inter,sans-serif">h = ${h} cm</text>
+                </svg>`;
+            } else {
+                const r = Math.floor(Math.random() * 5) + 3;
+                const areaVal = (Math.PI * r * r).toFixed(1);
+                answer = `${areaVal} cm²`;
+                svg = `<svg width="160" height="140" viewBox="0 0 160 140" preserveAspectRatio="xMidYMid meet" style="max-width:260px;max-height:260px;">
+                  <circle cx="80" cy="68" r="52" fill="none" stroke="black" stroke-width="2"/>
+                  <line x1="80" y1="68" x2="132" y2="68" stroke="black" stroke-width="2"/>
+                  <text x="106" y="60" text-anchor="middle" font-size="12" font-family="Inter,sans-serif">r = ${r} cm</text>
+                </svg>`;
+            }
+            return { svg, answer };
+        }
+
+        function renderDigits(n) {
+            const str = String(Math.abs(n));
+            const padded = str.padStart(4, ' ');
+            return padded.split('').map(c => `<div>${c === ' ' ? '' : c}</div>`).join('');
+        }
+
+        function renderDigitsDecimal(n, decimalPlaces) {
+            const fixed = Math.abs(n).toFixed(decimalPlaces);
+            const parts = fixed.split('.');
+            const intStr = parts[0].padStart(4, ' ');
+            const decStr = parts[1] || '0'.repeat(decimalPlaces);
+            const intCells = intStr.split('').map(c => `<div>${c === ' ' ? '' : c}</div>`).join('');
+            const decPoint = `<div style="text-align:center;font-weight:bold;">,</div>`;
+            const decCells = decStr.split('').map(c => `<div>${c}</div>`).join('');
+            return intCells + decPoint + decCells;
+        }
+
+        function renderIntegerInDecimalGrid(n, decimalPlaces) {
+            const str = String(Math.abs(n)).padStart(4, ' ');
+            const intCells = str.split('').map(c => `<div>${c === ' ' ? '' : c}</div>`).join('');
+            const emptyDecPoint = `<div></div>`;
+            const emptyDecCells = Array(decimalPlaces).fill('<div></div>').join('');
+            return intCells + emptyDecPoint + emptyDecCells;
+        }
+
+        function noRegroupingCheck(a, b) {
+            while (a > 0 || b > 0) {
+                if ((a % 10) + (b % 10) > 9) return false;
+                a = Math.floor(a / 10);
+                b = Math.floor(b / 10);
+            }
+            return true;
+        }
+
+        function noBorrowingCheck(a, b) {
+            while (a > 0 || b > 0) {
+                if ((a % 10) < (b % 10)) return false;
+                a = Math.floor(a / 10);
+                b = Math.floor(b / 10);
+            }
+            return true;
+        }
+
+        function noMultiplyCarryCheck(n, singleDigit) {
+            let tmp = n;
+            while (tmp > 0) {
+                if ((tmp % 10) * singleDigit > 9) return false;
+                tmp = Math.floor(tmp / 10);
+            }
+            return true;
+        }
+
+        function noDivStepRemainderCheck(dividend, divisor) {
+            const str = String(dividend);
+            let remainder = 0;
+            for (const ch of str) {
+                const cur = remainder * 10 + parseInt(ch);
+                remainder = cur % divisor;
+                if (remainder !== 0) return false;
+            }
+            return true;
+        }
+
+        function createFractionCircle(den, num, size) {
+            let paths = '';
+            const center = 50, radius = 45;
+            for(let i=0; i<den; i++) {
+                const s = (i * 360 / den) - 90, e = ((i + 1) * 360 / den) - 90;
+                const x1 = center + radius * Math.cos(Math.PI * s / 180), y1 = center + radius * Math.sin(Math.PI * s / 180);
+                const x2 = center + radius * Math.cos(Math.PI * e / 180), y2 = center + radius * Math.sin(Math.PI * e / 180);
+                paths += `<path d="M ${center} ${center} L ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2} Z" fill="${i < num ? '#555555' : 'none'}" stroke="black" stroke-width="1" />`;
+            }
+            return `<svg width="${size}" height="${size}" viewBox="0 0 100 100">${paths}</svg>`;
+        }
+
+        function createFractionRect(den, num, size) {
+            let rects = '';
+            const totalW = 120, w = totalW / den;
+            for(let i=0; i<den; i++) rects += `<rect x="${i*w}" y="0" width="${w}" height="30" fill="${i < num ? '#555555' : 'none'}" stroke="black" stroke-width="1" />`;
+            return `<svg width="${size}" height="30" viewBox="0 0 ${totalW} 30">${rects}</svg>`;
+        }
+
+        renderPreview();
+        setArea('räkning');
+        updateBookletCounter();
+
+        // --- ZOOM LOGIC ---
+        let zoomLevel = 1.0;        // 1.0 = "100%" as shown in UI
+        const BASE_SCALE = 0.82;    // The actual CSS scale that equals "100%" visually
+        const MIN_ZOOM = 0.5;
+        const MAX_ZOOM = 2.0;
+
+        const zoomContainer = document.getElementById('preview-container');
+        zoomContainer.style.transformOrigin = 'top center';
+
+        function roundToOneDecimal(n) {
+            return Math.round(n * 10) / 10;
+        }
+
+        function applyZoom() {
+            const cssScale = BASE_SCALE * zoomLevel;
+            zoomContainer.style.transform = `scale(${cssScale})`;
+            // Compensate for transform: scale() not affecting layout, so scrollbars appear.
+            // transform-origin is top center: content grows downward and equally left/right.
+            const h = zoomContainer.offsetHeight;
+            const w = zoomContainer.offsetWidth;
+            zoomContainer.style.marginBottom = `${h * (cssScale - 1)}px`;
+            zoomContainer.style.marginRight = `${(w * (cssScale - 1)) / 2}px`;
+            document.getElementById('zoom-label').textContent = Math.round(zoomLevel * 100) + '%';
+        }
+
+        function adjustZoom(delta) {
+            zoomLevel = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, roundToOneDecimal(zoomLevel + delta)));
+            applyZoom();
+        }
+
+        function resetZoom() {
+            zoomLevel = 1.0;
+            applyZoom();
+        }
+
+        document.querySelector('.print-container').addEventListener('wheel', function(e) {
+            if (e.ctrlKey) {
+                e.preventDefault();
+                adjustZoom(e.deltaY < 0 ? 0.1 : -0.1);
+            }
+        }, { passive: false });
+
+        // Apply default zoom on load
+        applyZoom();
+
+        function updateSkalaSettings() {
+            const category = document.getElementById('skala-category')?.value || 'langdomvandling';
+            const subSettings = document.getElementById('skala-sub-settings');
+            if (!subSettings) return;
+            const title = document.getElementById('paper-title');
+            const settingsTitle = document.getElementById('settings-title');
+
+            if (category === 'langdomvandling') {
+                if (title) title.innerText = 'Skala & Längd: Längdomvandling';
+                if (settingsTitle) settingsTitle.textContent = 'Inställningar: Längdomvandling';
+                subSettings.innerHTML = `
+                    <div>
+                        <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Enheter (välj minst 2)</label>
+                        <div class="space-y-2">
+                            ${['mil','km','m','dm','cm','mm'].map(u => `
+                            <div class="flex items-center gap-3 p-2 bg-soft-bg rounded-xl">
+                                <input type="checkbox" id="unit-${u}" ${['m','dm','cm'].includes(u) ? 'checked' : ''} onchange="generateWorksheet()" style="width:24px;height:24px;cursor:pointer;"/>
+                                <label for="unit-${u}" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">${u}</label>
+                            </div>`).join('')}
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Läge</label>
+                        <select id="lengd-mode" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                            <option value="enkel">Enkel omvandling</option>
+                            <option value="blandade">Blandade enheter</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Riktning</label>
+                        <select id="lengd-direction" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                            <option value="storre">Från större till mindre</option>
+                            <option value="mindre">Från mindre till större</option>
+                            <option value="blandat">Blandat</option>
+                        </select>
+                    </div>`;
+            } else {
+                if (title) title.innerText = 'Skala & Längd: Skala';
+                if (settingsTitle) settingsTitle.textContent = 'Inställningar: Skala';
+                subSettings.innerHTML = `
+                    <div>
+                        <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Typ</label>
+                        <select id="skala-mode" onchange="updateSkalaScales(); generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                            <option value="forminskning">Förminskning</option>
+                            <option value="forstoring">Förstoring</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Skala</label>
+                        <select id="skala-scale" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                            <option value="blanda" selected>Blanda skalor</option>
+                            <option value="1:2">1:2</option>
+                            <option value="1:5">1:5</option>
+                            <option value="1:10">1:10</option>
+                            <option value="1:20">1:20</option>
+                            <option value="1:50">1:50</option>
+                            <option value="1:100">1:100</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-soft-bg rounded-xl">
+                        <input type="checkbox" id="skala-reverse" onchange="generateWorksheet()" style="width:24px;height:24px;cursor:pointer;"/>
+                        <label for="skala-reverse" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Inkludera omvända uppgifter</label>
+                    </div>`;
+            }
+        }
+
+        function updateSkalaScales() {
+            const mode = document.getElementById('skala-mode')?.value || 'forminskning';
+            const scaleEl = document.getElementById('skala-scale');
+            if (!scaleEl) return;
+            if (mode === 'forminskning') {
+                scaleEl.innerHTML = `
+                    <option value="blanda" selected>Blanda skalor</option>
+                    <option value="1:2">1:2</option>
+                    <option value="1:5">1:5</option>
+                    <option value="1:10">1:10</option>
+                    <option value="1:20">1:20</option>
+                    <option value="1:50">1:50</option>
+                    <option value="1:100">1:100</option>`;
+            } else {
+                scaleEl.innerHTML = `
+                    <option value="blanda" selected>Blanda skalor</option>
+                    <option value="2:1">2:1</option>
+                    <option value="5:1">5:1</option>
+                    <option value="10:1">10:1</option>
+                    <option value="20:1">20:1</option>
+                    <option value="50:1">50:1</option>
+                    <option value="100:1">100:1</option>`;
+            }
+        }
+    </script>
+    <!-- BOOKLET CONTROL CENTER -->
+    <div id="booklet-controls" class="no-print" style="position:fixed;bottom:24px;right:24px;z-index:50;background:white;border-radius:1rem;box-shadow:0 8px 32px rgba(0,0,0,0.18);border:1px solid #d6d4d0;padding:12px;min-width:190px;display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:10px;font-weight:700;color:#8c8d92;text-transform:uppercase;letter-spacing:0.15em;">📚 Häfte</div>
+        <div id="booklet-counter" style="font-size:1.1rem;font-weight:900;color:#4a4b50;line-height:1.1;">Häfte: 0 sidor</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <input type="checkbox" id="facit-booklet" style="width:18px;height:18px;cursor:pointer;" />
+            <label for="facit-booklet" style="font-size:0.85rem;font-weight:600;color:#4a4b50;cursor:pointer;">Inkludera facit</label>
+        </div>
+        <button onclick="printBooklet()" class="booklet-btn-print">
+            🖨️ Skriv ut häfte
+        </button>
+        <button onclick="clearBooklet()" class="booklet-btn-clear">
+            🗑️ Rensa allt
+        </button>
+    </div>
+
+    <!-- FACIT PAGE (print-only, teacher answer key) -->
+    <div id="facit-page-container" class="facit-page"></div>
+
+</body>
+</html>
