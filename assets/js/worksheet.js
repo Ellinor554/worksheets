@@ -4,15 +4,42 @@
 
 /* ── Instruktioner per ämne (visas en gång ovanför uppgiftsrutan) ── */
 const WS_TOPIC_INSTRUCTIONS = {
+  /* taluppfattning */
   'uppst-add':  { label: 'Beräkna',                      strip: true },
   'uppst-sub':  { label: 'Beräkna',                      strip: true },
   'uppst-mul':  { label: 'Beräkna',                      strip: true },
   'mul10':      { label: 'Beräkna',                      strip: true },
   'div10':      { label: 'Beräkna',                      strip: true },
   'huvud':      { label: 'Beräkna',                      strip: true },
+  /* algebra */
   'num':        { label: 'Beräkna värdet av uttrycket',  strip: true },
   'ekv':        { label: 'Lös ekvationen',               strip: true },
   'forenk':     { label: 'Förenkla uttrycket',           strip: true },
+  /* bråk */
+  'forkorta':   { label: 'Förkorta bråket',              strip: true },
+  'forlanga':   { label: 'Förläng bråket',               strip: true },
+  'addsub':     { label: 'Beräkna',                      strip: true },
+};
+
+/* ── Standardinställningar per ämne (cols + count) ── */
+const WS_TOPIC_DEFAULTS = {
+  /* ämnen med SVG-bilder eller långa textuppgifter behöver färre kolumner */
+  'grundtal': { cols: 2, count: 8 },
+  'negativa': { cols: 2, count: 8 },
+  /* bråk */
+  'grund':    { cols: 2, count: 6 },
+  'delantal': { cols: 2, count: 8 },
+  'sannol':   { cols: 2, count: 6 },
+  /* algebra */
+  'alg':      { cols: 2, count: 8 },
+  'monster':  { cols: 2, count: 6 },
+  'prop':     { cols: 2, count: 8 },
+  /* geometri */
+  'figurer':  { cols: 2, count: 8 },
+  'vinklar':  { cols: 2, count: 6 },
+  'omkrets':  { cols: 2, count: 8 },
+  'area':     { cols: 2, count: 8 },
+  'volym':    { cols: 2, count: 6 },
 };
 
 /* ── Kapiteldefinitioner ── */
@@ -188,6 +215,29 @@ function selectTopic(chId, topicId) {
   wsTopicId   = topicId;
   wsLevel     = 1;
 
+  /* Tillämpa ämnesspecifika standardvärden om de finns */
+  const defaults = WS_TOPIC_DEFAULTS[topicId];
+  if (defaults) {
+    if (defaults.cols !== undefined) {
+      wsCols = defaults.cols;
+      document.querySelectorAll('#colBtns .btn-opt').forEach(b =>
+        b.classList.toggle('active', parseInt(b.dataset.val) === wsCols));
+    }
+    if (defaults.count !== undefined) {
+      wsCount = defaults.count;
+      const sel = document.getElementById('countSelect');
+      if (sel) sel.value = String(defaults.count);
+    }
+  } else {
+    /* Återställ till standardvärden för ämnen utan specifika defaults */
+    wsCols  = 3;
+    wsCount = 12;
+    document.querySelectorAll('#colBtns .btn-opt').forEach(b =>
+      b.classList.toggle('active', parseInt(b.dataset.val) === 3));
+    const sel = document.getElementById('countSelect');
+    if (sel) sel.value = '12';
+  }
+
   if (chChanged) openChapter(chId);
   document.querySelectorAll('.topic-btn').forEach(b =>
     b.classList.toggle('active', b.dataset.chId === chId && b.dataset.topicId === topicId));
@@ -237,10 +287,14 @@ function taskToWorksheetItem(task, num) {
     /* ta bort ev. vanliga input-fält */
     .replace(/<input(?!.*class="cell-ans")[^>]*>/g, '');
 
-  /* Ta bort fast instruktionsprefix för ämnen i WS_TOPIC_INSTRUCTIONS */
+  /* Ta bort fast instruktionsprefix och avslutande formathint */
   const topicInfo = WS_TOPIC_INSTRUCTIONS[wsTopicId];
   if (topicInfo?.strip) {
-    printQ = printQ.replace(/^[^<]+/, '');
+    printQ = printQ.replace(/^[^<]+/, '');      // ta bort prefix ("Beräkna: " etc.)
+    printQ = printQ.replace(/>([^<]+)$/, '>');  // ta bort avslutande textrad ("Skriv t.ex.")
+    /* Ersätt ? i bråktäljare/nämnare med visuell blank */
+    printQ = printQ.replace(/<span>\?<\/span>/g,
+      '<span class="ws-frac-q"></span>');
   }
 
   /* Lägg till inline svarslinje för allt utom kolumntabeller */

@@ -621,9 +621,9 @@ select:focus { outline: none; border-color: var(--c); }
 
 .big {
   font-family: var(--math);
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   display: block;
-  margin: 2mm 0;
+  margin: 1mm 0;
 }
 
 .calc {
@@ -676,15 +676,26 @@ select:focus { outline: none; border-color: var(--c); }
   margin-left: 1.5mm;
 }
 
+/* ── Blank i bråktäljare/nämnare (ersätter ?) ── */
+.ws-frac-q {
+  display: inline-block;
+  min-width: 1.4em;
+  border-bottom: 1.5px solid currentColor;
+  vertical-align: bottom;
+}
+
 /* ── Visuellt stöd (vis-divs med SVG) ── */
 .ws-task .vis {
   margin: 3mm 0 2mm;
   display: block;
 }
 
+/* Överskriver inline max-width:200px för att anpassa SVG till kolumnbredden */
 .ws-task .vis svg,
+.ws-task svg,
 .ws-task .vis img {
-  max-width: 100%;
+  max-width: 100% !important;
+  width: auto;
   height: auto;
   display: block;
 }
