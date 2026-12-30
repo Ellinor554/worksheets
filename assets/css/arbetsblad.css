@@ -469,17 +469,20 @@ select:focus { outline: none; border-color: var(--c); }
 /* ── A4-sida ── */
 .ws-page {
   width: 210mm;
-  min-height: 297mm;
+  height: 297mm;
   background: #fff;
-  padding: 18mm 20mm 20mm;
+  padding: 16mm 20mm 18mm;
   box-shadow: 0 2px 16px rgba(0,0,0,0.25);
-  position: relative;
   box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 /* ── Sidhuvud ── */
 .ws-header {
-  margin-bottom: 7mm;
+  flex-shrink: 0;
+  margin-bottom: 5mm;
   padding-bottom: 4mm;
   border-bottom: 1.5px solid var(--line);
 }
@@ -496,7 +499,7 @@ select:focus { outline: none; border-color: var(--c); }
 
 .ws-title h1 {
   font-family: var(--serif);
-  font-size: 17pt;
+  font-size: 14pt;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.2;
@@ -512,8 +515,8 @@ select:focus { outline: none; border-color: var(--c); }
   display: flex;
   align-items: flex-end;
   gap: 8mm;
-  margin-top: 4mm;
-  font-size: 10pt;
+  margin-top: 3mm;
+  font-size: 9pt;
   color: var(--ink);
 }
 
@@ -531,23 +534,34 @@ select:focus { outline: none; border-color: var(--c); }
 
 /* ── Uppgiftsgrid ── */
 .ws-grid {
+  flex: 1;
   display: grid;
   grid-template-columns: repeat(var(--cols, 3), 1fr);
-  gap: 7mm 5mm;
-  align-items: start;
+  grid-auto-rows: 1fr;
+  gap: 4px 10px;
+  align-content: stretch;
+  min-height: 0;
 }
 
 .ws-task {
-  break-inside: avoid;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 4px 4px;
+  border-bottom: 1px solid #ede8df;
   overflow: hidden;
+  min-height: 0;
 }
 
 .ws-num {
-  font-size: 9pt;
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 7pt;
   font-weight: 700;
-  color: var(--muted);
-  margin-bottom: 1.5mm;
+  color: #c5bdb4;
   font-family: var(--sans);
+  line-height: 1;
 }
 
 /* ── Facit ── */
@@ -627,16 +641,39 @@ select:focus { outline: none; border-color: var(--c); }
   font-size: 10pt;
 }
 
-/* ── Uppgiftstabell (celler från oppstTabell, cells=false) ── */
+/* ── Kolumntabeller (cells-typ): centrera i cellen ── */
+.ws-task-centered {
+  align-items: center;
+  justify-content: center;
+}
+
+.ws-task-centered .ws-num {
+  align-self: flex-start;
+  position: absolute;
+}
+
 .ws-task table {
   margin: 2mm 0 !important;
 }
 
-/* ── Svarsblankett ── */
-.ws-ans-blank {
-  margin-top: 4mm;
-  border-bottom: 1px solid #aaa;
-  min-height: 7mm;
+/* ── Instruktionsrad (en gång per sida, ovanför uppgiftsrutan) ── */
+.ws-instruction {
+  flex-shrink: 0;
+  font-size: 9pt;
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 2mm;
+  margin-bottom: 3mm;
+}
+
+/* ── Inline svarslinje ── */
+.ws-ans-line {
+  display: inline-block;
+  min-width: 22mm;
+  border-bottom: 1.5px solid var(--ink);
+  vertical-align: bottom;
+  margin-left: 1.5mm;
 }
 
 /* ── Visuellt stöd (vis-divs med SVG) ── */

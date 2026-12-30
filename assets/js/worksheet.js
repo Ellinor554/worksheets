@@ -2,6 +2,19 @@
    Arbetsblad – motorkoppling och renderare
    ===================================================================== */
 
+/* ── Instruktioner per ämne (visas en gång ovanför uppgiftsrutan) ── */
+const WS_TOPIC_INSTRUCTIONS = {
+  'uppst-add':  { label: 'Beräkna',                      strip: true },
+  'uppst-sub':  { label: 'Beräkna',                      strip: true },
+  'uppst-mul':  { label: 'Beräkna',                      strip: true },
+  'mul10':      { label: 'Beräkna',                      strip: true },
+  'div10':      { label: 'Beräkna',                      strip: true },
+  'huvud':      { label: 'Beräkna',                      strip: true },
+  'num':        { label: 'Beräkna värdet av uttrycket',  strip: true },
+  'ekv':        { label: 'Lös ekvationen',               strip: true },
+  'forenk':     { label: 'Förenkla uttrycket',           strip: true },
+};
+
 /* ── Kapiteldefinitioner ── */
 const WS_CHAPTERS = [
   { id: 'taluppfattning', name: 'Taluppfattning' },
@@ -221,12 +234,18 @@ function taskToWorksheetItem(task, num) {
       /<td[^>]*>\s*<input class="cell-ans"[^>]*>\s*<\/td>/g,
       '<td style="padding:2px 8px;border:1px solid #ccc;font-size:16px;min-width:28px">&nbsp;</td>'
     )
-    /* ta bort ev. vanliga input-fält (ans-typ) – ersätts av svarsblanketten nedan */
+    /* ta bort ev. vanliga input-fält */
     .replace(/<input(?!.*class="cell-ans")[^>]*>/g, '');
 
-  /* Lägg till svarsblankett för allt utom kolumntabeller */
+  /* Ta bort fast instruktionsprefix för ämnen i WS_TOPIC_INSTRUCTIONS */
+  const topicInfo = WS_TOPIC_INSTRUCTIONS[wsTopicId];
+  if (topicInfo?.strip) {
+    printQ = printQ.replace(/^[^<]+/, '');
+  }
+
+  /* Lägg till inline svarslinje för allt utom kolumntabeller */
   if (task.type !== 'cells') {
-    printQ += '<div class="ws-ans-blank"></div>';
+    printQ += '<span class="ws-ans-line"></span>';
   }
 
   const answer = task.show != null
@@ -235,7 +254,7 @@ function taskToWorksheetItem(task, num) {
       ? String(task.ans).replace('.', ',')
       : Array.isArray(task.ans) ? String(task.ans[0]) : String(task.ans ?? '');
 
-  return { num, html: printQ, answer };
+  return { num, html: printQ, answer, cells: task.type === 'cells' };
 }
 
 /* ── Bygg en A4-sidas HTML ── */
@@ -257,9 +276,15 @@ function buildPageHTML(items, title, subTitle, cssClass) {
 </div>`;
   }
 
+  const topicInfo = WS_TOPIC_INSTRUCTIONS[wsTopicId];
+  if (topicInfo) {
+    html += `<div class="ws-instruction">${esc(topicInfo.label)}</div>`;
+  }
+
   html += `<div class="ws-grid">`;
   for (const item of items) {
-    html += `<div class="ws-task"><div class="ws-num">${item.num}.</div>${item.html}</div>`;
+    const centered = item.cells ? ' ws-task-centered' : '';
+    html += `<div class="ws-task${centered}"><div class="ws-num">${item.num}.</div>${item.html}</div>`;
   }
   html += `</div>`;
 
