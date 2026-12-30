@@ -1,0 +1,552 @@
+/* =====================================================================
+   Arbetsblad – stilmall
+   A4-layout, utskriftsstöd och UI för 3-panelsvyn.
+   ===================================================================== */
+
+/* ── Teckensnitt (samma självhostade som app.css) ── */
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/inter-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/inter-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url("../fonts/inter-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url("../fonts/inter-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/source-serif-4-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:600;font-display:swap;src:url("../fonts/source-serif-4-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"STIX Two Text";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/stix-two-text-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"STIX Two Text";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/stix-two-text-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"STIX Two Text";font-style:italic;font-weight:400;font-display:swap;src:url("../fonts/stix-two-text-latin-400-italic.woff2") format("woff2")}
+@font-face{font-family:"STIX Two Text";font-style:italic;font-weight:500;font-display:swap;src:url("../fonts/stix-two-text-latin-500-italic.woff2") format("woff2")}
+
+/* ── Variabler ── */
+:root {
+  --bg:    #f8f4ea;
+  --ink:   #2e2a26;
+  --muted: #7a736a;
+  --line:  #e6dfd3;
+  --card:  #fffdf8;
+  --c:     #45765c;
+  --cl:    #e6eee6;
+  --sans:  'Inter', system-ui, sans-serif;
+  --serif: 'Source Serif 4', Georgia, serif;
+  --math:  'STIX Two Text', 'Times New Roman', serif;
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Sidans grundlayout: tre kolumner ── */
+html, body {
+  height: 100%;
+  font-family: var(--sans);
+  font-size: 15px;
+  color: var(--ink);
+  background: #c8c3bb;
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Sidofält (ämnesnavigation) ── */
+#sidebar {
+  flex: 0 0 220px;
+  width: 220px;
+  background: var(--ink);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.sb-logo {
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sb-logo strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sb-logo small {
+  font-size: 11px;
+  opacity: 0.55;
+}
+
+/* ── Kapitelhuvud (accordion) ── */
+.ch-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 14px 10px 12px;
+  background: none;
+  border: none;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  color: rgba(255,255,255,0.6);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.12s, background 0.12s;
+}
+
+.ch-header:hover { color: #fff; background: rgba(255,255,255,0.05); }
+
+.ch-header.open { color: #fff; }
+
+.ch-name { flex: 1; }
+
+.ch-count {
+  font-size: 10px;
+  opacity: 0.45;
+  font-weight: 400;
+}
+
+.ch-arrow {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  position: relative;
+  opacity: 0.5;
+}
+
+.ch-arrow::before,
+.ch-arrow::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  width: 6px;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.18s;
+}
+
+.ch-arrow::before { left: 0;  transform: rotate(45deg); }
+.ch-arrow::after  { right: 0; transform: rotate(-45deg); }
+
+.ch-header.open .ch-arrow::before { transform: rotate(-45deg); }
+.ch-header.open .ch-arrow::after  { transform: rotate(45deg); }
+
+/* ── Topicslista (dold/synlig) ── */
+.ch-topics {
+  overflow: hidden;
+  transition: max-height 0.2s ease;
+  max-height: 600px;
+  padding-bottom: 4px;
+}
+
+.ch-topics.ch-hidden {
+  max-height: 0;
+  padding-bottom: 0;
+}
+
+/* ── Topicsknappar ── */
+.topic-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: calc(100% - 8px);
+  margin: 1px 4px;
+  padding: 7px 10px;
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.65);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 5px;
+  transition: background 0.12s, color 0.12s;
+}
+
+.topic-btn:hover { background: rgba(255,255,255,0.09); color: #fff; }
+
+.topic-btn.active {
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+}
+
+.topic-icon {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--math);
+  line-height: 1;
+  overflow: hidden;
+}
+
+/* ── Inställningspanel ── */
+#settings {
+  flex: 0 0 260px;
+  width: 260px;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.settings-title {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ctrl-group > label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.btn-group {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.btn-opt {
+  padding: 5px 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.12s;
+  white-space: nowrap;
+}
+
+.btn-opt:hover { border-color: var(--c); color: var(--c); }
+
+.btn-opt.active {
+  background: var(--c);
+  border-color: var(--c);
+  color: #fff;
+}
+
+select {
+  appearance: none;
+  padding: 7px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237a736a' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+  background-size: 12px;
+  padding-right: 28px;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+  width: 100%;
+}
+
+select:focus { outline: none; border-color: var(--c); }
+
+.toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: normal !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
+.toggle-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--c);
+  cursor: pointer;
+}
+
+.ctrl-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.btn-primary {
+  padding: 10px 16px;
+  background: var(--c);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.12s;
+}
+
+.btn-primary:hover { opacity: 0.88; }
+
+.btn-secondary {
+  padding: 10px 16px;
+  background: none;
+  color: var(--c);
+  border: 1.5px solid var(--c);
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.btn-secondary:hover { background: var(--cl); }
+
+/* ── Förhandsgranskningspanel ── */
+#preview {
+  flex: 1;
+  overflow: auto;
+  background: #c8c3bb;
+  padding: 28px 24px;
+}
+
+#pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+/* ── A4-sida ── */
+.ws-page {
+  width: 210mm;
+  min-height: 297mm;
+  background: #fff;
+  padding: 18mm 20mm 20mm;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* ── Sidhuvud ── */
+.ws-header {
+  margin-bottom: 7mm;
+  padding-bottom: 4mm;
+  border-bottom: 1.5px solid var(--line);
+}
+
+.ws-ch {
+  display: block;
+  font-size: 8.5pt;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.5mm;
+}
+
+.ws-title h1 {
+  font-family: var(--serif);
+  font-size: 17pt;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+  margin-bottom: 1mm;
+}
+
+.ws-sub {
+  font-size: 10pt;
+  color: var(--muted);
+}
+
+.ws-namerow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8mm;
+  margin-top: 4mm;
+  font-size: 10pt;
+  color: var(--ink);
+}
+
+.ws-nameline {
+  display: inline-block;
+  width: 60mm;
+  border-bottom: 1px solid var(--ink);
+}
+
+.ws-dateline {
+  display: inline-block;
+  width: 28mm;
+  border-bottom: 1px solid var(--ink);
+}
+
+/* ── Uppgiftsgrid ── */
+.ws-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), 1fr);
+  gap: 7mm 5mm;
+  align-items: start;
+}
+
+.ws-task {
+  break-inside: avoid;
+  overflow: hidden;
+}
+
+.ws-num {
+  font-size: 9pt;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 1.5mm;
+  font-family: var(--sans);
+}
+
+/* ── Facit ── */
+.ws-facit {
+  margin-top: 10mm;
+  padding-top: 6mm;
+  border-top: 1.5px dashed var(--line);
+}
+
+.ws-facit h3 {
+  font-family: var(--serif);
+  font-size: 11pt;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 4mm;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.facit-list {
+  columns: 4;
+  column-gap: 6mm;
+  list-style: decimal;
+  padding-left: 14px;
+  font-size: 9.5pt;
+  line-height: 2;
+  color: var(--ink);
+}
+
+.facit-list li {
+  font-family: var(--math);
+  break-inside: avoid;
+}
+
+/* ── Matematiknotation (portad från app.css) ── */
+.m {
+  font-family: var(--math);
+}
+
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1.1;
+  margin: 0 0.1em;
+}
+
+.frac > span:first-child {
+  border-bottom: 1px solid currentColor;
+  padding: 0 0.1em;
+}
+
+.frac > span:last-child {
+  padding: 0 0.1em;
+}
+
+.big {
+  font-family: var(--math);
+  font-size: 1.5rem;
+  display: block;
+  margin: 2mm 0;
+}
+
+.calc {
+  font-family: var(--math);
+  font-size: 11pt;
+  margin: 1mm 0;
+}
+
+.ex {
+  background: var(--cl);
+  border-left: 3px solid var(--c);
+  padding: 6px 10px;
+  border-radius: 0 4px 4px 0;
+  margin: 4px 0;
+  font-size: 10pt;
+}
+
+/* ── Uppgiftstabell (celler från oppstTabell, cells=false) ── */
+.ws-task table {
+  margin: 2mm 0 !important;
+}
+
+/* ── Utskrift ── */
+@media print {
+  html, body {
+    overflow: visible;
+    background: white;
+    height: auto;
+  }
+
+  #app {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+
+  #sidebar,
+  #settings {
+    display: none !important;
+  }
+
+  #preview {
+    display: block;
+    overflow: visible;
+    background: white;
+    padding: 0;
+  }
+
+  #pages {
+    display: block;
+    gap: 0;
+  }
+
+  .ws-page {
+    box-shadow: none;
+    margin: 0;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .ws-task {
+    break-inside: avoid;
+  }
+
+  .ws-facit {
+    break-inside: avoid;
+  }
+}

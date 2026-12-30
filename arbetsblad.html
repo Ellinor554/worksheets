@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Arbetsblad – Matematik Åk 4–6</title>
+  <link rel="stylesheet" href="assets/css/arbetsblad.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Sidofält: ämnesnavigation ── -->
+  <aside id="sidebar">
+    <div class="sb-logo">
+      <strong>Arbetsblad</strong>
+      <small>Matematik Åk 4–6</small>
+    </div>
+    <nav id="topicNav" aria-label="Välj område">
+      <!-- Byggs av worksheet.js efter att kapitlen laddats -->
+    </nav>
+  </aside>
+
+  <!-- ── Inställningspanel ── -->
+  <section id="settings" aria-label="Inställningar">
+    <h2 class="settings-title">Laddar&hellip;</h2>
+
+    <div class="ctrl-group">
+      <label>Nivå</label>
+      <div id="levelBtns" class="btn-group">
+        <!-- Byggs av buildLevelBtns() -->
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <label for="countSelect">Antal uppgifter</label>
+      <select id="countSelect">
+        <option value="6">6 uppgifter</option>
+        <option value="9">9 uppgifter</option>
+        <option value="12" selected>12 uppgifter</option>
+        <option value="15">15 uppgifter</option>
+        <option value="18">18 uppgifter</option>
+        <option value="24">24 uppgifter</option>
+      </select>
+    </div>
+
+    <div class="ctrl-group">
+      <label>Kolumner per sida</label>
+      <div id="colBtns" class="btn-group">
+        <button class="btn-opt" data-val="1">1</button>
+        <button class="btn-opt" data-val="2">2</button>
+        <button class="btn-opt active" data-val="3">3</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <label>Alternativ</label>
+      <label class="toggle-label">
+        <input type="checkbox" id="headerToggle" checked>
+        Rubrik och namnrad
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="facitToggle">
+        Visa facit
+      </label>
+    </div>
+
+    <div class="ctrl-row">
+      <button id="regenerate" class="btn-primary">Nya uppgifter</button>
+      <button id="printBtn" class="btn-secondary">Skriv ut / Spara PDF</button>
+    </div>
+  </section>
+
+  <!-- ── Förhandsgranskning ── -->
+  <main id="preview" aria-label="Förhandsgranskning">
+    <div id="pages">
+      <!-- A4-sidor renderas här av worksheet.js -->
+    </div>
+  </main>
+
+</div>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/worksheet.js"></script>
+</body>
+</html>
