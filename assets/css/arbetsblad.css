@@ -323,6 +323,134 @@ select:focus { outline: none; border-color: var(--c); }
 
 .btn-secondary:hover { background: var(--cl); }
 
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Häftessektion ── */
+.booklet-section {
+  border-top: 1.5px solid var(--line);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.booklet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.booklet-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.booklet-count {
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--line);
+  padding: 2px 7px;
+  border-radius: 10px;
+}
+
+.btn-add-booklet {
+  padding: 9px 14px;
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.12s;
+  text-align: center;
+}
+
+.btn-add-booklet:hover { opacity: 0.82; }
+
+.booklet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.booklet-empty {
+  font-size: 12px;
+  color: var(--muted);
+  font-style: italic;
+  padding: 2px 0;
+}
+
+.booklet-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: 5px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.booklet-item-title {
+  font-size: 12px;
+  color: var(--ink);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.booklet-item-remove {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  flex: 0 0 auto;
+  line-height: 1;
+}
+
+.booklet-item-remove:hover { color: #c0392b; background: #fdf0ee; }
+
+.cover-input {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--card);
+}
+
+.cover-input:focus { outline: none; border-color: var(--c); }
+
+.btn-clear {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 12px;
+  cursor: pointer;
+  text-align: center;
+  padding: 4px;
+  text-decoration: underline;
+}
+
+.btn-clear:hover { color: #c0392b; }
+
 /* ── Förhandsgranskningspanel ── */
 #preview {
   flex: 1;
@@ -504,6 +632,130 @@ select:focus { outline: none; border-color: var(--c); }
   margin: 2mm 0 !important;
 }
 
+/* ── Omslag ── */
+.ws-cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cover-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 10mm;
+}
+
+.cover-kicker {
+  font-size: 8.5pt;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10mm;
+}
+
+.cover-title {
+  font-family: var(--serif);
+  font-size: 28pt;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+  margin-bottom: 14mm;
+}
+
+.cover-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8mm;
+  width: 100%;
+  max-width: 80mm;
+}
+
+.cover-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 4mm;
+}
+
+.cover-field-label {
+  font-size: 9pt;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  margin-bottom: 1mm;
+  min-width: 14mm;
+}
+
+.cover-field-line {
+  flex: 1;
+  border-bottom: 1px solid var(--ink);
+  height: 5mm;
+}
+
+.cover-footer {
+  font-size: 7pt;
+  color: var(--line);
+  text-align: right;
+  border-top: 1px solid var(--line);
+  padding-top: 3mm;
+}
+
+/* ── Facit-sida (lärardel) ── */
+#facitPages { display: none; }
+
+.ws-facit-page .facit-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 4mm;
+  margin-bottom: 8mm;
+}
+
+.ws-facit-page .facit-page-header h2 {
+  font-family: var(--serif);
+  font-size: 16pt;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ws-facit-page .facit-page-header span {
+  font-size: 8pt;
+  color: var(--muted);
+}
+
+.facit-block {
+  margin-bottom: 8mm;
+  break-inside: avoid;
+}
+
+.facit-block-title {
+  font-size: 8.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2mm;
+  margin-bottom: 3mm;
+}
+
+.facit-items {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2mm 6mm;
+}
+
+.facit-item {
+  font-size: 9pt;
+  font-family: var(--math);
+  color: var(--ink);
+}
+
 /* ── Utskrift ── */
 @media print {
   html, body {
@@ -518,10 +770,7 @@ select:focus { outline: none; border-color: var(--c); }
     overflow: visible;
   }
 
-  #sidebar,
-  #settings {
-    display: none !important;
-  }
+  #sidebar, #settings { display: none !important; }
 
   #preview {
     display: block;
@@ -530,10 +779,7 @@ select:focus { outline: none; border-color: var(--c); }
     padding: 0;
   }
 
-  #pages {
-    display: block;
-    gap: 0;
-  }
+  #pages, #facitPages { display: block; gap: 0; }
 
   .ws-page {
     box-shadow: none;
@@ -542,11 +788,18 @@ select:focus { outline: none; border-color: var(--c); }
     break-after: page;
   }
 
-  .ws-task {
-    break-inside: avoid;
-  }
+  /* Normal utskrift (enstaka sida): dölj omslag, häftessidor, facit-sida */
+  .ws-cover       { display: none; }
+  .ws-booklet-page { display: none; }
 
-  .ws-facit {
-    break-inside: avoid;
-  }
+  /* Häftesutskrift: visa omslag + häftessidor, dölj utkastet */
+  body.printing-booklet .ws-draft   { display: none !important; }
+  body.printing-booklet .ws-cover   { display: flex !important; }
+  body.printing-booklet .ws-booklet-page { display: block !important; }
+
+  /* Facit-sidor visas bara när JS lägger till klassen */
+  #facitPages.facit-visible { display: block; }
+
+  .ws-task  { break-inside: avoid; }
+  .ws-facit { break-inside: avoid; }
 }

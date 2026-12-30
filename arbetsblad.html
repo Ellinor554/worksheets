@@ -60,13 +60,54 @@
       </label>
       <label class="toggle-label">
         <input type="checkbox" id="facitToggle">
-        Visa facit
+        Visa facit på sidan
       </label>
     </div>
 
     <div class="ctrl-row">
       <button id="regenerate" class="btn-primary">Nya uppgifter</button>
-      <button id="printBtn" class="btn-secondary">Skriv ut / Spara PDF</button>
+      <button id="printBtn" class="btn-secondary">Skriv ut sida</button>
+    </div>
+
+    <!-- ── Häftessektion ── -->
+    <div class="booklet-section">
+      <div class="booklet-header">
+        <span class="booklet-title">Häfte</span>
+        <span id="bookletCount" class="booklet-count">0 sidor</span>
+      </div>
+
+      <button id="addToBookletBtn" class="btn-add-booklet">
+        + Lägg till i häfte
+      </button>
+
+      <div id="bookletList" class="booklet-list">
+        <p class="booklet-empty">Inga sidor tillagda ännu.</p>
+      </div>
+
+      <!-- Omslag -->
+      <div class="ctrl-group" style="margin-top:10px;">
+        <label class="toggle-label">
+          <input type="checkbox" id="coverToggle">
+          Försättsblad
+        </label>
+        <div id="coverTitleRow" style="display:none;margin-top:6px;">
+          <input type="text" id="coverTitleInput" class="cover-input"
+            placeholder="Titel på häftet…" maxlength="60">
+        </div>
+      </div>
+
+      <!-- Facit för häfte -->
+      <div class="ctrl-group">
+        <label class="toggle-label">
+          <input type="checkbox" id="bookletFacitToggle">
+          Bifoga facit
+        </label>
+      </div>
+
+      <div class="ctrl-row" style="margin-top:4px;">
+        <button id="printBookletBtn" class="btn-primary" disabled>Skriv ut häfte</button>
+        <button id="clearBookletBtn" class="btn-clear">Rensa häfte</button>
+      </div>
     </div>
   </section>
 
@@ -75,6 +116,8 @@
     <div id="pages">
       <!-- A4-sidor renderas här av worksheet.js -->
     </div>
+    <!-- Facit-sidor (visas bara vid utskrift) -->
+    <div id="facitPages"></div>
   </main>
 
 </div>
